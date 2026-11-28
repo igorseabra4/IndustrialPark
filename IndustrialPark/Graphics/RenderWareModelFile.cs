@@ -3,8 +3,8 @@ using IndustrialPark.Assets;
 using IndustrialPark.RenderData;
 using RenderWareFile;
 using RenderWareFile.Sections;
+using SDL3;
 using SharpDX;
-using SharpDX.Direct3D11;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -320,7 +320,7 @@ public class RenderWareModelFile
                 vertices,
                 indexList.ToArray(),
                 SubsetList,
-                (g.geometryStruct.geometryFlags & GeometryFlags.rpGEOMETRYTRISTRIP) != 0 ? SharpDX.Direct3D.PrimitiveTopology.TriangleStrip : SharpDX.Direct3D.PrimitiveTopology.TriangleList));
+                (g.geometryStruct.geometryFlags & GeometryFlags.rpGEOMETRYTRISTRIP) != 0 ? SDL.GPUPrimitiveType.TriangleStrip : SDL.GPUPrimitiveType.TriangleList));
         }
         else
             AddToMeshList(null);
@@ -554,7 +554,7 @@ public class RenderWareModelFile
         renderData.FogEnable = renderer.Fog != null && !AssetFOG.DontRender;
         renderData.VertexColorEnable = false;
         renderData.AlphaDiscard = 0;
-        renderData.DirectionalLights = new DirectionalLight[8];
+        renderData.DirectionalLights = default;
 
         Vector4 ambientColor = new Vector4(0f, 0f, 0f, 1f);
         int directionalLightCount = 0;
@@ -585,8 +585,6 @@ public class RenderWareModelFile
         renderer.device.SetDefaultDepthState();
         renderer.device.ApplyRasterState();
 
-        renderer.device.DeviceContext.VertexShader.SetConstantBuffer(0, renderer.fogLightBuffer.Buffer);
-        renderer.device.DeviceContext.PixelShader.SetConstantBuffer(0, renderer.fogLightBuffer.Buffer);
 #if DEBUG
         SharpRenderer.TotalObjectsDrawn++;
 #endif
@@ -611,11 +609,9 @@ public class RenderWareModelFile
                 renderData.MaterialColor.Z *= color.Z;
                 renderData.MaterialColor.W = color.W;
 
-                renderer.fogLightBuffer.UpdateValue(renderData);
-                renderer.fogLightShader.Apply();
+                renderer.UseFogLightShader(renderData);
 
-                if (meshList[i].SubSets[j].DiffuseMap.Tag is SharpDevice.SamplerSettings sdss)
-                    renderer.device.SetSamplerState(sdss);
+                renderer.device.SetSamplerForTexture(meshList[i].SubSets[j].DiffuseMap);
                 renderer.device.UpdateAllStates();
 
                 meshList[i].Draw(renderer.device, j);
@@ -637,8 +633,6 @@ public class RenderWareModelFile
 
         renderer.device.SetBlendStateAlphaBlend();
 
-        renderer.device.DeviceContext.VertexShader.SetConstantBuffer(0, renderer.jspBuffer.Buffer);
-        renderer.device.DeviceContext.PixelShader.SetConstantBuffer(0, renderer.jspBuffer.Buffer);
 
 #if DEBUG
         SharpRenderer.TotalObjectsDrawn++;
@@ -668,10 +662,8 @@ public class RenderWareModelFile
                 jspRenderData.VertexColorEnable = renderer.RenderVertexColors && meshList[i].SubSets[j].EnablePrelight;
                 jspRenderData.MaterialColor = meshList[i].SubSets[j].DiffuseColor;
 
-                renderer.jspBuffer.UpdateValue(jspRenderData);
-                renderer.jspShader.Apply();
-                if (meshList[i].SubSets[j].DiffuseMap.Tag is SharpDevice.SamplerSettings sdss)
-                    renderer.device.SetSamplerState(sdss);
+                renderer.UseJspShader(jspRenderData);
+                renderer.device.SetSamplerForTexture(meshList[i].SubSets[j].DiffuseMap);
                 renderer.device.UpdateAllStates();
 
                 meshList[i].Draw(renderer.device, j);
@@ -694,7 +686,7 @@ public class RenderWareModelFile
         renderData.FogEnd = renderer.Fog?.EndDistance ?? 0f;
         renderData.FogEnable = renderer.Fog != null && !AssetFOG.DontRender;
 
-        renderData.DirectionalLights = new DirectionalLight[8];
+        renderData.DirectionalLights = default;
         Vector4 ambientColor = new Vector4(0f, 0f, 0f, 1f);
         int directionalLightCount = 0;
         if (AssetLKIT.SceneLightKit?.Lights != null)
@@ -728,8 +720,6 @@ public class RenderWareModelFile
             if (meshList[i] == null || (dontDrawInvisible && atomicFlags[i]))
                 continue;
 
-            renderer.device.DeviceContext.VertexShader.SetConstantBuffer(0, renderer.fogLightBuffer.Buffer);
-            renderer.device.DeviceContext.PixelShader.SetConstantBuffer(0, renderer.fogLightBuffer.Buffer);
 
             renderData.AlphaDiscard = 0;
             renderData.FogEnable = renderer.Fog != null && !AssetFOG.DontRender;
@@ -747,7 +737,7 @@ public class RenderWareModelFile
                 }
                 else
                 {
-                    renderer.device.SetBlend(BlendOperation.Add, pipe.GetSharpBlendMode(true), pipe.GetSharpBlendMode(false));
+                    renderer.device.SetBlend(pipe.GetGpuBlendFactor(true), pipe.GetGpuBlendFactor(false));
                 }
 
                 if (pipe.ZWriteMode != ZWriteMode.Enabled)
@@ -791,11 +781,9 @@ public class RenderWareModelFile
                 renderData.MaterialColor.Z *= color.Z;
                 renderData.MaterialColor.W = color.W;
 
-                renderer.fogLightBuffer.UpdateValue(renderData);
-                renderer.fogLightShader.Apply();
+                renderer.UseFogLightShader(renderData);
 
-                if (meshList[i].SubSets[j].DiffuseMap.Tag is SharpDevice.SamplerSettings sdss)
-                    renderer.device.SetSamplerState(sdss);
+                renderer.device.SetSamplerForTexture(meshList[i].SubSets[j].DiffuseMap);
 
                 renderer.device.UpdateAllStates();
 

@@ -1,4 +1,5 @@
 ﻿using HipHopFile;
+using SDL3;
 using SharpDX;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -293,7 +294,7 @@ namespace IndustrialPark.Assets
             }
 
             mesh = SharpMesh.Create(renderer.device, vertices.ToArray(), indices.ToArray(),
-                new List<SharpSubSet>() { new SharpSubSet(0, indices.Count, renderer.arrowDefault) }, SharpDX.Direct3D.PrimitiveTopology.TriangleList);
+                new List<SharpSubSet>() { new SharpSubSet(0, indices.Count, renderer.arrowDefault) }, SDL.GPUPrimitiveType.TriangleList);
         }
 
         public float GetDistanceFrom(Vector3 position) => Vector3.Distance(position, boundingBox.Center);
@@ -329,9 +330,7 @@ namespace IndustrialPark.Assets
             else
                 renderData.Color = Vector4.One;
 
-            renderer.tintedBuffer.UpdateValue(renderData);
-            renderer.device.DeviceContext.VertexShader.SetConstantBuffer(0, renderer.tintedBuffer.Buffer);
-            renderer.tintedShader.Apply();
+            renderer.UseTintedShader(renderData);
 
             renderer.device.SetBlendStateAlphaBlend();
             renderer.device.UpdateAllStates();

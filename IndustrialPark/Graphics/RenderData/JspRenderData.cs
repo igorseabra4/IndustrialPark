@@ -22,11 +22,23 @@ public struct JspRenderData
     public float FogEnd;
 
     [FieldOffset(0x68)]
-    public bool FogEnable;
+    private int fogEnable;
 
     [FieldOffset(0x6C)]
-    public bool VertexColorEnable;
+    private int vertexColorEnable;
 
     [FieldOffset(0x70)]
     public Vector4 SelectedObjectColor;
+
+    public bool FogEnable
+    {
+        readonly get => fogEnable != 0;
+        set => fogEnable = value ? 1 : 0;
+    }
+
+    public bool VertexColorEnable
+    {
+        readonly get => vertexColorEnable != 0;
+        set => vertexColorEnable = value ? 1 : 0;
+    }
 }

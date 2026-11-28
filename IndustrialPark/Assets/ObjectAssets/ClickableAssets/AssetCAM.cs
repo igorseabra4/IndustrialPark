@@ -348,7 +348,7 @@ public class AssetCAM : BaseAsset, IRenderableAsset, IClickableAsset
         return false;
     }
 
-    public static SharpDX.Direct3D11.Buffer CamVertexBuffer;
+    public static RenderVertexBuffer CamVertexBuffer;
 
     public void Draw(SharpRenderer renderer) 
     {

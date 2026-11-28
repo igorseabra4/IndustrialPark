@@ -1,5 +1,5 @@
 ﻿using HipHopFile;
-using SharpDX.Direct3D11;
+using SDL3;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -331,35 +331,35 @@ namespace IndustrialPark.Assets
             return Model.GetHashCode();
         }
 
-        public BlendOption GetSharpBlendMode(bool src)
+        public SDL.GPUBlendFactor GetGpuBlendFactor(bool src)
         {
             switch (src ? SourceBlend : DestinationBlend)
             {
                 case BlendFactorType.Zero:
-                    return BlendOption.Zero;
+                    return SDL.GPUBlendFactor.Zero;
                 case BlendFactorType.One:
-                    return BlendOption.One;
+                    return SDL.GPUBlendFactor.One;
                 case BlendFactorType.SourceColor:
-                    return BlendOption.SourceColor;
+                    return SDL.GPUBlendFactor.SrcColor;
                 case BlendFactorType.InverseSourceColor:
-                    return BlendOption.InverseSourceColor;
+                    return SDL.GPUBlendFactor.OneMinusSrcColor;
                 case BlendFactorType.SourceAlpha:
-                    return BlendOption.SourceAlpha;
+                    return SDL.GPUBlendFactor.SrcAlpha;
                 case BlendFactorType.InverseSourceAlpha:
-                    return BlendOption.InverseSourceAlpha;
+                    return SDL.GPUBlendFactor.OneMinusSrcAlpha;
                 case BlendFactorType.DestinationAlpha:
-                    return BlendOption.DestinationAlpha;
+                    return SDL.GPUBlendFactor.DstAlpha;
                 case BlendFactorType.InverseDestinationAlpha:
-                    return BlendOption.InverseDestinationAlpha;
+                    return SDL.GPUBlendFactor.OneMinusDstAlpha;
                 case BlendFactorType.DestinationColor:
-                    return BlendOption.DestinationColor;
+                    return SDL.GPUBlendFactor.DstColor;
                 case BlendFactorType.InverseDestinationColor:
-                    return BlendOption.InverseDestinationColor;
+                    return SDL.GPUBlendFactor.OneMinusDstColor;
                 case BlendFactorType.SourceAlphaSaturated:
-                    return BlendOption.SourceAlphaSaturate;
+                    return SDL.GPUBlendFactor.SrcAlphaSaturate;
             }
 
-            return src ? BlendOption.Zero : BlendOption.One;
+            return src ? SDL.GPUBlendFactor.Zero : SDL.GPUBlendFactor.One;
         }
 
         public PipeInfo(EndianBinaryReader reader, Game game)

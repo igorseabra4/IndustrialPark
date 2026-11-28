@@ -1,6 +1,7 @@
 using IndustrialPark.ArchiveEditors;
 using IndustrialPark.Archives;
 using IndustrialPark.SaveFile;
+using IndustrialPark.Sdl;
 using IndustrialPark.Undo;
 using Microsoft.Win32;
 using Newtonsoft.Json;
@@ -56,12 +57,6 @@ public static class Program
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
 
-        if (!SharpDevice.IsDirectX11Supported())
-        {
-            MessageBox.Show("DirectX11 feature level 11.0 is required to run Industrial Park. Maximum supported feature level is " + SharpDevice.GetSupportedFeatureLevel().ToString() + ". Please update your DirectX.");
-            return;
-        }
-
         Application.SetDefaultFont(new Font(new FontFamily("Microsoft Sans Serif"), 8.25f));
 
         IPSettings ipSettings = LoadSettingsFile();
@@ -78,7 +73,16 @@ public static class Program
         NameRepository = new NameRepository();
         Logger = new Logger();
 
-        MainForm = new MainForm(ipSettings);
+        try
+        {
+            MainForm = new MainForm(ipSettings);
+        }
+        catch (GraphicsBackendException e)
+        {
+            MessageBox.Show($"{e.Message}\n\nTo use automatic backend selection, set GraphicsBackend to \"Automatic\" in:\n{MainForm.PathToSettings}",
+                "Graphics Backend Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
+        }
 
         ViewConfig = new ViewConfig();
         ViewControls = new ViewControls();

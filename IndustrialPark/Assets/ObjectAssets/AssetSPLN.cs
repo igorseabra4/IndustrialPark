@@ -1,6 +1,5 @@
 ﻿using HipHopFile;
 using SharpDX;
-using SharpDX.Direct3D11;
 using System;
 using System.ComponentModel;
 using System.Drawing.Design;
@@ -134,7 +133,7 @@ namespace IndustrialPark.Assets
 
         public static bool dontRender = false;
 
-        private SharpDX.Direct3D11.Buffer vertexBuffer;
+        private RenderVertexBuffer vertexBuffer;
         private int vertexCount;
 
         public void Setup(SharpRenderer renderer)
@@ -147,7 +146,7 @@ namespace IndustrialPark.Assets
             for (int i = 0; i < vertices.Length; i++)
                 vertices[i] = _points[i];
 
-            vertexBuffer = SharpDX.Direct3D11.Buffer.Create(renderer.device.Device, BindFlags.VertexBuffer, vertices);
+            vertexBuffer = renderer.device.CreateVertexBuffer(vertices);
             renderer.completeVertexBufferList.Add(vertexBuffer);
             vertexCount = _points.Length;
         }

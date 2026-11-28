@@ -114,6 +114,10 @@ namespace IndustrialPark
             wireframeToolStripMenuItem = new ToolStripMenuItem();
             lowerQualityGraphicsToolStripMenuItem = new ToolStripMenuItem();
             vSyncToolStripMenuItem = new ToolStripMenuItem();
+            graphicsBackendToolStripMenuItem = new ToolStripMenuItem();
+            automaticBackendToolStripMenuItem = new ToolStripMenuItem();
+            direct3D12BackendToolStripMenuItem = new ToolStripMenuItem();
+            vulkanBackendToolStripMenuItem = new ToolStripMenuItem();
             toolStripSeparator6 = new ToolStripSeparator();
             texturesToolStripMenuItem = new ToolStripMenuItem();
             vertexColorsToolStripMenuItem = new ToolStripMenuItem();
@@ -639,7 +643,7 @@ namespace IndustrialPark
             // 
             // displayToolStripMenuItem
             // 
-            displayToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { assetTypesToolStripMenuItem, viewConfigToolStripMenuItem, refreshTexturesAndModelsToolStripMenuItem, uIModeToolStripMenuItem, uIModeAutoSizeToolStripMenuItem, toolStripSeparator10, cursorInFlyModeToolStripMenuItem, colorsToolStripMenuItem, backfaceCullingToolStripMenuItem, wireframeToolStripMenuItem, lowerQualityGraphicsToolStripMenuItem, vSyncToolStripMenuItem, toolStripSeparator6, texturesToolStripMenuItem, vertexColorsToolStripMenuItem, lightKitToolStripMenuItem, fogToolStripMenuItem, movementPreviewToolStripMenuItem, hideInvisibleGeometryToolStripMenuItem, useLODTForRenderingToolStripMenuItem, usePIPTForRenderingToolStripMenuItem, drawOnlyFirstMINFReferenceToolStripMenuItem, allMovePointsArePointsToolStripMenuItem, toolStripSeparatorToolbar, showToolbarToolStripMenuItem, wireframeWidgetsToolStripMenuItem, gizmoConesToolStripMenuItem });
+            displayToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { assetTypesToolStripMenuItem, viewConfigToolStripMenuItem, refreshTexturesAndModelsToolStripMenuItem, uIModeToolStripMenuItem, uIModeAutoSizeToolStripMenuItem, toolStripSeparator10, cursorInFlyModeToolStripMenuItem, colorsToolStripMenuItem, backfaceCullingToolStripMenuItem, wireframeToolStripMenuItem, lowerQualityGraphicsToolStripMenuItem, vSyncToolStripMenuItem, graphicsBackendToolStripMenuItem, toolStripSeparator6, texturesToolStripMenuItem, vertexColorsToolStripMenuItem, lightKitToolStripMenuItem, fogToolStripMenuItem, movementPreviewToolStripMenuItem, hideInvisibleGeometryToolStripMenuItem, useLODTForRenderingToolStripMenuItem, usePIPTForRenderingToolStripMenuItem, drawOnlyFirstMINFReferenceToolStripMenuItem, allMovePointsArePointsToolStripMenuItem, toolStripSeparatorToolbar, showToolbarToolStripMenuItem, wireframeWidgetsToolStripMenuItem, gizmoConesToolStripMenuItem });
             displayToolStripMenuItem.Name = "displayToolStripMenuItem";
             displayToolStripMenuItem.Size = new System.Drawing.Size(57, 19);
             displayToolStripMenuItem.Text = "&Display";
@@ -849,6 +853,30 @@ namespace IndustrialPark
             vSyncToolStripMenuItem.Size = new System.Drawing.Size(244, 22);
             vSyncToolStripMenuItem.Text = "VSync";
             vSyncToolStripMenuItem.Click += vSyncToolStripMenuItem_Click;
+            // 
+            // graphicsBackendToolStripMenuItem
+            // 
+            graphicsBackendToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { automaticBackendToolStripMenuItem, direct3D12BackendToolStripMenuItem, vulkanBackendToolStripMenuItem });
+            graphicsBackendToolStripMenuItem.Name = "graphicsBackendToolStripMenuItem";
+            graphicsBackendToolStripMenuItem.Text = "Graphics Backend";
+            // 
+            // automaticBackendToolStripMenuItem
+            // 
+            automaticBackendToolStripMenuItem.Name = "automaticBackendToolStripMenuItem";
+            automaticBackendToolStripMenuItem.Text = "Automatic";
+            automaticBackendToolStripMenuItem.Click += graphicsBackendToolStripMenuItem_Click;
+            // 
+            // direct3D12BackendToolStripMenuItem
+            // 
+            direct3D12BackendToolStripMenuItem.Name = "direct3D12BackendToolStripMenuItem";
+            direct3D12BackendToolStripMenuItem.Text = "Direct3D 12";
+            direct3D12BackendToolStripMenuItem.Click += graphicsBackendToolStripMenuItem_Click;
+            // 
+            // vulkanBackendToolStripMenuItem
+            // 
+            vulkanBackendToolStripMenuItem.Name = "vulkanBackendToolStripMenuItem";
+            vulkanBackendToolStripMenuItem.Text = "Vulkan";
+            vulkanBackendToolStripMenuItem.Click += graphicsBackendToolStripMenuItem_Click;
             // 
             // toolStripSeparator6
             // 
@@ -1744,6 +1772,10 @@ namespace IndustrialPark
         private ToolStripMenuItem discordRichPresenceToolStripMenuItem;
         private ToolStripSeparator toolStripSeparator2;
         private ToolStripMenuItem vSyncToolStripMenuItem;
+        private ToolStripMenuItem graphicsBackendToolStripMenuItem;
+        private ToolStripMenuItem automaticBackendToolStripMenuItem;
+        private ToolStripMenuItem direct3D12BackendToolStripMenuItem;
+        private ToolStripMenuItem vulkanBackendToolStripMenuItem;
         private ToolStripMenuItem lowerQualityGraphicsToolStripMenuItem;
         private ToolStripMenuItem assetTypesToolStripMenuItem;
         private ToolStripMenuItem movementPreviewToolStripMenuItem;

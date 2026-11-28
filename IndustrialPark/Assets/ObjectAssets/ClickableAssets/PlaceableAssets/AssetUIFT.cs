@@ -1,7 +1,7 @@
 ﻿using HipHopFile;
 using IndustrialPark.Assets.Colors;
 using SharpDX;
-using SharpDX.Direct3D11;
+using ShaderResourceView = IndustrialPark.RenderTexture;
 using System.ComponentModel;
 using System.Drawing;
 
@@ -122,7 +122,7 @@ namespace IndustrialPark.Assets
                     text = newText;
                     image?.Dispose();
                     image = null;
-                    image = TextureRenderer.CreateTextureFromBitmap(renderer.device.Device, DrawBitmapFromText());
+                    image = TextureRenderer.CreateTextureFromBitmap(renderer.device, DrawBitmapFromText());
                     found = true;
                 }
             }

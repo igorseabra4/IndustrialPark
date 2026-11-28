@@ -1,5 +1,6 @@
 ﻿using IndustrialPark.Assets;
 using SharpDX;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace IndustrialPark.RenderData;
@@ -32,19 +33,19 @@ public struct FogLightRenderData
     public float FogEnd;
 
     [FieldOffset(0xC8)]
-    public bool FogEnable;
+    private int fogEnable;
 
     [FieldOffset(0xCC)]
-    public bool VertexColorEnable;
+    private int vertexColorEnable;
 
-    [FieldOffset(0xD0), MarshalAs(UnmanagedType.ByValArray, SizeConst = AssetLKIT.MAX_DIRECTIONAL_LIGHTS)]
-    public DirectionalLight[] DirectionalLights;
+    [FieldOffset(0xD0)]
+    public DirectionalLightArray DirectionalLights;
 
     [FieldOffset(0x1D0)]
     public Vector4 AmbientColor;
 
     [FieldOffset(0x1E0)]
-    public bool LightingEnable;
+    private int lightingEnable;
 
     [FieldOffset(0x1E4)]
     public float DiffuseMult;
@@ -58,6 +59,29 @@ public struct FogLightRenderData
     [FieldOffset(0x200)]
     public float AlphaDiscard;
 
+    public bool FogEnable
+    {
+        readonly get => fogEnable != 0;
+        set => fogEnable = value ? 1 : 0;
+    }
+
+    public bool VertexColorEnable
+    {
+        readonly get => vertexColorEnable != 0;
+        set => vertexColorEnable = value ? 1 : 0;
+    }
+
+    public bool LightingEnable
+    {
+        readonly get => lightingEnable != 0;
+        set => lightingEnable = value ? 1 : 0;
+    }
+}
+
+[InlineArray(AssetLKIT.MAX_DIRECTIONAL_LIGHTS)]
+public struct DirectionalLightArray
+{
+    private DirectionalLight element;
 }
 
 [StructLayout(LayoutKind.Sequential, Size = 0x20)]

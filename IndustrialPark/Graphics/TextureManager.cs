@@ -1,7 +1,7 @@
 ﻿using HipHopFile;
 using IndustrialPark.Archives;
 using RenderWareFile.Sections;
-using SharpDX.Direct3D11;
+using ShaderResourceView = IndustrialPark.RenderTexture;
 using System;
 using System.Collections.Generic;
 

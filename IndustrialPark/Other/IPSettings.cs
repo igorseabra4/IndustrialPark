@@ -1,12 +1,16 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
 using static IndustrialPark.MainForm;
 
 namespace IndustrialPark
 {
     public class IPSettings
     {
+        [JsonConverter(typeof(StringEnumConverter))]
+        public GraphicsBackend GraphicsBackend = GraphicsBackend.Automatic;
         public bool ShowAboutOnStartup = true;
         public bool AutosaveOnClose = true;
         public bool AutoloadOnStartup = true;

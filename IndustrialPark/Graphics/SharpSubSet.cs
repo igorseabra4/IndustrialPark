@@ -1,5 +1,5 @@
 ﻿using SharpDX;
-using SharpDX.Direct3D11;
+using ShaderResourceView = IndustrialPark.RenderTexture;
 
 namespace IndustrialPark;
 

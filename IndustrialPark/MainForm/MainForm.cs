@@ -7,13 +7,13 @@ using IndustrialPark.Gizmos;
 using IndustrialPark.Scripting;
 using IndustrialPark.SoundUtility;
 using Newtonsoft.Json;
+using SDL3;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Text;
-using System.Threading;
 using System.Windows.Forms;
 
 namespace IndustrialPark
@@ -46,7 +46,7 @@ namespace IndustrialPark
 
             templateButtons = AssetFactoryService.PopulateTemplateMenusAt(contextTemplatesToolStripMenuItem, TemplateToolStripItemClick, true);
 
-            Program.Renderer = new SharpRenderer(renderPanel);
+            Program.Renderer = new SharpRenderer(renderPanel, settings.GraphicsBackend);
 
             gizmoManager = new GizmoManager(() => ArchiveEditors.SelectMany(ae => ae.SelectedAssets));
             markerConnector = new ConnectMarkers(() => ArchiveEditors.SelectMany(ae => ae.SelectedAssets).OfType<AssetMRKR>());
@@ -537,13 +537,13 @@ namespace IndustrialPark
         private void backfaceCullingToolStripMenuItem_Click(object sender, EventArgs e)
         {
             backfaceCullingToolStripMenuItem.Checked = !backfaceCullingToolStripMenuItem.Checked;
-            renderer.device.SetNormalCullMode(backfaceCullingToolStripMenuItem.Checked ? SharpDX.Direct3D11.CullMode.None : SharpDX.Direct3D11.CullMode.Back);
+            renderer.device.SetNormalCullMode(backfaceCullingToolStripMenuItem.Checked ? SDL.GPUCullMode.None : SDL.GPUCullMode.Back);
         }
 
         private void wireframeToolStripMenuItem_Click(object sender, EventArgs e)
         {
             wireframeToolStripMenuItem.Checked = !wireframeToolStripMenuItem.Checked;
-            renderer.device.SetNormalFillMode(wireframeToolStripMenuItem.Checked ? SharpDX.Direct3D11.FillMode.Wireframe : SharpDX.Direct3D11.FillMode.Solid);
+            renderer.device.SetNormalFillMode(wireframeToolStripMenuItem.Checked ? SDL.GPUFillMode.Line : SDL.GPUFillMode.Fill);
             toolStripButtonWireframe.Checked = wireframeToolStripMenuItem.Checked;
         }
 
@@ -557,6 +557,26 @@ namespace IndustrialPark
         {
             renderer.device.VSync = !renderer.device.VSync;
             vSyncToolStripMenuItem.Checked = renderer.device.VSync;
+        }
+
+        private void graphicsBackendToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            GraphicsBackend backend = sender == direct3D12BackendToolStripMenuItem
+                ? GraphicsBackend.Direct3D12
+                : sender == vulkanBackendToolStripMenuItem ? GraphicsBackend.Vulkan : GraphicsBackend.Automatic;
+            if (settings.GraphicsBackend == backend)
+                return;
+            SetGraphicsBackend(backend);
+            MessageBox.Show("The graphics backend change will take effect after restarting Industrial Park.",
+                "Graphics Backend", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void SetGraphicsBackend(GraphicsBackend backend)
+        {
+            settings.GraphicsBackend = backend;
+            automaticBackendToolStripMenuItem.Checked = backend == GraphicsBackend.Automatic;
+            direct3D12BackendToolStripMenuItem.Checked = backend == GraphicsBackend.Direct3D12;
+            vulkanBackendToolStripMenuItem.Checked = backend == GraphicsBackend.Vulkan;
         }
 
         private void texturesToolStripMenuItem_Click(object sender, EventArgs e)
@@ -979,17 +999,12 @@ namespace IndustrialPark
 
         private void StartRenderer()
         {
-            new Thread(() =>
-            {
-                if (InvokeRequired)
-                    Invoke(renderer.RunMainLoop, renderPanel);
-                else
-                    renderer.RunMainLoop(renderPanel);
-            }).Start();
+            renderer.RunMainLoop(renderPanel);
         }
 
         private void ApplyIPSettings(IPSettings settings)
         {
+            SetGraphicsBackend(settings.GraphicsBackend);
             SystemColorMode = settings.ColorMode;
             SetCreateBackupWhenSaving(settings.CreateBackupWhenSaving);
             SetReplaceAssetsOnPaste(settings.ReplaceAssetsOnPaste);
@@ -1111,6 +1126,7 @@ namespace IndustrialPark
 
         private IPSettings SettingsFromCurrentInstance() => new IPSettings
         {
+            GraphicsBackend = settings.GraphicsBackend,
             ShowAboutOnStartup = Program.AboutBox.ShowOnStartup,
             AutosaveOnClose = projectAutoSaveOnClosingToolStripMenuItem.Checked,
             AutoloadOnStartup = projetcAutoLoadOnStartupToolStripMenuItem.Checked,

@@ -34,7 +34,7 @@ namespace IndustrialPark.Gizmos
     public abstract class GizmoBase
     {
         public static bool UseCones = true;
-        public static SharpDX.Direct3D11.Buffer VertexBuffer;
+        public static RenderVertexBuffer VertexBuffer;
 
         public GizmoType Type { get; protected set; }
         public bool isSelected;
@@ -125,9 +125,7 @@ namespace IndustrialPark.Gizmos
             renderer.device.SetDepthStateNone();
             renderer.device.UpdateAllStates();
 
-            renderer.basicBuffer.UpdateValue(renderData);
-            renderer.device.DeviceContext.VertexShader.SetConstantBuffer(0, renderer.basicBuffer.Buffer);
-            renderer.basicShader.Apply();
+            renderer.UseBasicShader(renderData);
 
             Mesh.Draw(renderer.device);
 
