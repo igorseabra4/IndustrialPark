@@ -50,32 +50,44 @@ namespace IndustrialPark.Assets
             StreamInterleaveSize = reader.ReadUInt32();
             StreamInterleaveCount = reader.ReadUInt32();
             reserved2 = reader.ReadUInt32();
-            TrackName = new string(reader.ReadChars(16));
+            TrackName = Encoding.ASCII.GetString(reader.ReadBytes(16)).TrimEnd('\0');
         }
 
-        public override void Serialize(EndianBinaryWriter writer) { }
+        public EntrySoundInfo_PS2(byte[] data)
+        {
+            Read(data);
+        }
+
+        private void Read(byte[] data)
+        {
+            using var reader = new EndianBinaryReader(data, Endianness.Little);
+            Read(reader);
+        }
 
         public byte[] Serialize()
         {
-            List<byte> array = new List<byte>();
+            using var writer = new EndianBinaryWriter(Endianness.Little);
+            Serialize(writer);
+            return writer.ToArray();
+        }
 
-            array.AddRange(magic);
-            array.AddRange(BitConverter.GetBytes(Version));
-            array.AddRange(BitConverter.GetBytes(SoundAssetID));
-            array.AddRange(BitConverter.GetBytes(DataSize));
-            array.AddRange(BitConverter.GetBytes(SampleRate));
-            array.AddRange(BitConverter.GetBytes(StreamInterleaveSize));
-            array.AddRange(BitConverter.GetBytes(StreamInterleaveCount));
-            array.AddRange(BitConverter.GetBytes(reserved2));
-            array.AddRange(Encoding.ASCII.GetBytes(TrackName.PadRight(16, '\0')));
-
-            return array.ToArray();
+        public override void Serialize(EndianBinaryWriter writer)
+        {
+            writer.Write(magic);
+            writer.Write(Version);
+            writer.Write(SoundAssetID);
+            writer.Write(DataSize);
+            writer.Write(SampleRate);
+            writer.Write(StreamInterleaveSize);
+            writer.Write(StreamInterleaveCount);
+            writer.Write(reserved2);
+            writer.Write(Encoding.ASCII.GetBytes(TrackName.PadRight(16, '\0')));
         }
 
         public byte[] SoundHeader
         {
             get => Serialize();
-            set => Read(new EndianBinaryReader(value, Endianness.Little));
+            set => Read(value);
         }
 
         public static void ClearLoopingFlags(ref byte[] soundData, bool isStream = true)
@@ -175,7 +187,7 @@ namespace IndustrialPark.Assets
             else
             {
                 AssetVersion = EVersionIncrediblesROTUOthers.ScoobyBfbbMovie;
-                reader.BaseStream.Position = 0;
+                reader.BaseStream.Position -= 4;
             }
 
             int entriesSndAmount = reader.ReadInt32();
@@ -199,9 +211,9 @@ namespace IndustrialPark.Assets
             writer.Write(Entries_SNDS.Length);
 
             foreach (var e in Entries_SND)
-                writer.Write(e.SoundHeader);
+                e.Serialize(writer);
             foreach (var e in Entries_SNDS)
-                writer.Write(e.SoundHeader);
+                    e.Serialize(writer);
         }
 
         public void OrderEntries()
@@ -213,12 +225,6 @@ namespace IndustrialPark.Assets
         public void AddEntry(byte[] soundData, uint assetID, AssetType assetType, out byte[] finalData)
         {
             RemoveEntry(assetID, assetType);
-
-            List<EntrySoundInfo_PS2> entries;
-            if (assetType == AssetType.Sound)
-                entries = Entries_SND.ToList();
-            else
-                entries = Entries_SNDS.ToList();
 
             byte[] header = soundData.Take(EntrySoundInfo_PS2.StructSize).ToArray();
             byte[] data = soundData.Skip(EntrySoundInfo_PS2.StructSize).ToArray();
@@ -237,36 +243,24 @@ namespace IndustrialPark.Assets
             if (assetType == AssetType.SoundStream)
                 EntrySoundInfo_PS2.ClearLoopingFlags(ref finalData);
 
-            EntrySoundInfo_PS2 entry = new EntrySoundInfo_PS2(new EndianBinaryReader(header, Endianness.Little))
+            EntrySoundInfo_PS2 entry = new(header)
             {
                 SoundAssetID = assetID,
                 DataSize = (uint)finalData.Length,
             };
-            entries.Add(entry);
 
             if (assetType == AssetType.Sound)
-                Entries_SND = entries.ToArray();
+                Entries_SND = [.. Entries_SND, entry];
             else
-                Entries_SNDS = entries.ToArray();
+                Entries_SNDS = [.. Entries_SNDS, entry];
         }
 
         public void RemoveEntry(uint assetID, AssetType assetType)
         {
-            List<EntrySoundInfo_PS2> entries;
             if (assetType == AssetType.Sound)
-                entries = Entries_SND.ToList();
+                Entries_SND = Entries_SND.Where(e => e.SoundAssetID != assetID).ToArray();
             else
-                entries = Entries_SNDS.ToList();
-
-            for (int i = 0; i < entries.Count; i++)
-                if (entries[i].SoundAssetID == assetID)
-                    entries.Remove(entries[i]);
-
-            if (assetType == AssetType.Sound)
-                Entries_SND = entries.ToArray();
-            else
-                Entries_SNDS = entries.ToArray();
-
+                Entries_SNDS = Entries_SNDS.Where(e => e.SoundAssetID != assetID).ToArray();
         }
 
         public byte[] GetHeader(uint assetID, AssetType assetType)
