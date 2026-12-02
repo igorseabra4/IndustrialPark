@@ -3,13 +3,13 @@
 
 ![Screenshots of the Industrial Park Editor](https://github.com/igorseabra4/IndustrialPark/assets/12785991/6c3e7981-b69b-4e56-b081-243d30a4cd54)
 
-**Industrial Park** is an archive viewer and editor for the following Heavy Iron Studios games:
+**Industrial Park** is an archive viewer and editor for the following games developed by Heavy Iron Studios:
 
-* SpongeBob SquarePants: Battle For Bikini Bottom
-* The SpongeBob SquarePants Movie Game
-* Scooby-Doo: Night of 100 Frights
-* The Incredibles
-* The Incredibles: Rise of the Underminer
+* SpongeBob SquarePants: Battle For Bikini Bottom (2003)
+* The SpongeBob SquarePants Movie (2004)
+* Scooby-Doo: Night of 100 Frights (2002)
+* The Incredibles (2004)
+* The Incredibles: Rise of the Underminer (2005)
 * Ratatouille (January 18th, 2006 Prototype)
 
 for the following platforms:
@@ -19,7 +19,7 @@ for the following platforms:
 * Playstation 2
 * PC (Incredibles and ROTU only)
 
-The tool (whose namesake is one of the levels in Battle For Bikini Bottom) can create, open, display, extract data from, edit and save the HIP/HOP archive files used in the games and contains multiple functions to aid on custom level creation; it's essentially a very fancy GUI for the [HipHopFile library](https://github.com/igorseabra4/HipHopTool). It was used by video game developer [Purple Lamp Studios](https://www.purplelamp.com/) during the development of [SpongeBob SquarePants: Battle for Bikini Bottom - Rehydrated](https://www.purplelamp.com/projects/spongebob-squarepants-rehydrated/) to aid on extracting data from the original game.
+The tool (whose namesake is one of the levels in Battle For Bikini Bottom) can create, open, display, extract data from, edit and save the HIP/HOP archive files used in the games and contains multiple functions to aid on custom level creation. It was used by video game developer [Purple Lamp Studios](https://www.purplelamp.com/) during the development of [SpongeBob SquarePants: Battle for Bikini Bottom - Rehydrated](https://www.purplelamp.com/projects/spongebob-squarepants-rehydrated/) to aid on extracting data from the original game.
 
 ## Installation
 > [!IMPORTANT]
@@ -29,7 +29,12 @@ The tool (whose namesake is one of the levels in Battle For Bikini Bottom) can c
 2. Extract the .zip somewhere and launch IndustrialPark.exe.
 3. Drag .HIP or .HOP files into the window to open them, or go to `Archive Editor > Open Level` to open a level.
 
+This repository and the releases are provided as-is. No original game files are included, and you must provide your own copy of one of the games to use Industrial Park.
+
 ## How to Use
 Please see the project's [page on the Heavy Iron Modding wiki](https://heavyironmodding.org/wiki/Industrial_Park_(level_editor)) for additional information, including the links to the complete user guide/tutorials. It's highly recommended to read the [Essentials Series](https://heavyironmodding.org/wiki/Essentials_Series), which teaches the basics of how to create mods using Industrial Park.
 
 If you're stuck, feel free to join the [Heavy Iron Modding Discord server](https://discord.gg/9eAE6UB) and ask in the #help channel.
+
+## Disclaimer
+This repository contains LLM-generated code, and allows pull requests containing LLM-generated code. As these tools are meant to assist and not replace the work of human developers, all existing code has been, and all future code must continue to be, read, reviewed, tested and validated by a human before being merged into the master branch or published in a release.
