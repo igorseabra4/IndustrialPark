@@ -38,6 +38,8 @@ namespace IndustrialPark
             InitializeComponent();
             originalText = labelEditHelp.Text;
 
+            linkLabel1.Visible = false;
+
             foreach (var s in shortcuts)
                 s.IsPreset = !s.EditorAction.HasValue || Program.MainForm.IsKeyBindPreset(s.EditorAction.Value);
 

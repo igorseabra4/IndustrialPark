@@ -115,6 +115,8 @@ public partial class ArchiveEditor : Form
         if (!PressedKeys.Contains(e.KeyCode))
             PressedKeys.Add(e.KeyCode);
 
+        SetCopyButtonText();
+
         if ((PressedKeys.Contains(Keys.Y) && PressedKeys.Contains(Keys.ControlKey)) ||
             (PressedKeys.Contains(Keys.Z) && PressedKeys.Contains(Keys.ControlKey) && PressedKeys.Contains(Keys.ShiftKey)))
         {
@@ -209,6 +211,17 @@ public partial class ArchiveEditor : Form
     private void ArchiveEditor_KeyUp(object sender, KeyEventArgs e)
     {
         PressedKeys.Remove(e.KeyCode);
+
+        SetCopyButtonText();
+    }
+
+    public void SetCopyButtonText()
+    {
+        buttonCopyAsset.Text = "Copy";
+        if (PressedKeys.Contains(Keys.ShiftKey))
+            buttonCopyAsset.Text += " + H.";
+
+        toolStripMenuItem_Copy.Text = buttonCopyAsset.Text;
     }
 
     private void ArchiveEditor_Activated(object sender, EventArgs e)
@@ -216,12 +229,14 @@ public partial class ArchiveEditor : Form
         Opacity = 1f;
         foreach (var child in OwnedForms)
             child.SendToBack();
+        SetCopyButtonText();
         BringToFront();
     }
 
     private void ArchiveEditor_Deactivate(object sender, EventArgs e)
     {
         PressedKeys.Clear();
+        SetCopyButtonText();
         if (Program.MainForm.TranslucentWhenOutOfFocus && CanFocus && !OwnedForms.Any())
             Opacity = 0.5f;
     }
@@ -345,7 +360,7 @@ public partial class ArchiveEditor : Form
             if (unconvertable != null && unconvertable.Any())
             {
                 var text = "The following asset types could not be converted. You might need to re-create them or replace them with the appropriate version on the game and/or platform.\n\n" + string.Join("\n", unconvertable.OrderBy(x => x));
-                new ScrollableMessageBox($"[{Path.GetFileName(archive.CurrentFilePath)}] Unconvertable assets", text).Show(this);
+                new ScrollableMessageBox($"[{Path.GetFileName(archive.CurrentFilePath)}] Unconvertable assets", text).Show(Program.MainForm);
             }
         }
     }
@@ -624,7 +639,7 @@ public partial class ArchiveEditor : Form
         progressBar.Show(this);
 
         verifyResult = new ScrollableMessageBox("Verify results on " + Text, archive.Transformer.VerifyArchive(progressBar));
-        verifyResult.Show(this);
+        verifyResult.Show(Program.MainForm);
 
         progressBar.Close();
     }
