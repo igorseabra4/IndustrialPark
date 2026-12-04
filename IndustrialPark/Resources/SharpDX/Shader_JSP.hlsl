@@ -8,6 +8,7 @@
     bool FogEnable;
     bool VertexColorEnable;
     float4 SelectedColor;
+    float AlphaDiscard;
 };
 
 struct VS_IN
@@ -57,6 +58,9 @@ float4 PS(PS_IN input) : SV_Target
 {
      float4 finalColor = input.color;
      finalColor *= textureMap.Sample(textureSampler, input.texcoord);
+
+    if (finalColor.a <= 0.0 || finalColor.a < AlphaDiscard)
+        discard;
  	
    if (FogEnable)
         finalColor.rgb = input.fogfactor * finalColor.rgb + (1.0 - input.fogfactor) * FogColor.rgb;

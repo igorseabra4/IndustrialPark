@@ -59,6 +59,15 @@ public struct xJSPNodeInfo
     /// Only present in version 5 (>= TSSM)
     /// </summary>
     public short sortOrder { get; set; }
+
+    [Browsable(false)]
+    public int AlphaDiscard => DisableZBufferWrite ? 0 : ((nodeFlags >> 14) & 3) switch
+    {
+        1 => 100,
+        2 => 150,
+        3 => 200,
+        _ => 0
+    };
 }
 
 public struct xJSPNodeTreeBranch

@@ -3,6 +3,7 @@ using IndustrialPark.Assets;
 using IndustrialPark.Gizmos;
 using IndustrialPark.RenderData;
 using IndustrialPark.SoundUtility;
+using HipHopFile;
 using SharpDX;
 using SharpDX.Direct3D11;
 using SharpDX.DXGI;
@@ -18,6 +19,11 @@ namespace IndustrialPark;
 
 public class SharpRenderer : IDisposable
 {
+    public static IOrderedEnumerable<(AssetJSP Asset, int AtomicIndex, xJSPNodeInfo[] NodeInfos)> OrderJspNodes(
+        IEnumerable<(AssetJSP Asset, int AtomicIndex, xJSPNodeInfo[] NodeInfos)> nodes) =>
+        nodes.OrderBy(n => n.NodeInfos[n.AtomicIndex].sortOrder)
+            .ThenBy(n => n.NodeInfos[n.AtomicIndex].DisableZBufferWrite);
+
     private bool disposed;
 
     public SharpDevice device;
@@ -741,9 +747,30 @@ public class SharpRenderer : IDisposable
             device.SetFillModeDefault();
             WidgetAlpha = 0.5f;
 
+            var jspNodes = new List<(AssetJSP Asset, int AtomicIndex, xJSPNodeInfo[] NodeInfos)>();
             foreach (var a in Assets.GetRenderableJSPs())
-                if (a.ShouldDraw(this))
+            {
+                if (!a.ShouldDraw(this))
+                    continue;
+
+                var model = a.GetRenderWareModelFile(Assets);
+                var nodeInfos = Assets.GetFromJspNodeInfos(a.assetID);
+                if (a.assetType == AssetType.JSP &&
+                    model != null && nodeInfos != null && nodeInfos.Length == model.meshList.Count)
+                {
+#if DEBUG
+                    TotalObjectsDrawn++;
+#endif
+                    for (int i = model.meshList.Count - 1; i >= 0; i--)
+                        jspNodes.Add((a, i, nodeInfos));
+                }
+                else
                     a.Draw(this);
+            }
+
+            var orderedJspNodes = OrderJspNodes(jspNodes).ToList();
+            foreach (var node in orderedJspNodes.Where(n => n.NodeInfos[n.AtomicIndex].sortOrder < 2))
+                node.Asset.DrawNode(this, node.AtomicIndex, node.NodeInfos);
 
             HashSet<IRenderableAsset> renderableAssets = new HashSet<IRenderableAsset>();
 
@@ -765,6 +792,9 @@ public class SharpRenderer : IDisposable
                     renderableAssetsTrans.Add(a);
                 else
                     a.Draw(this);
+
+            foreach (var node in orderedJspNodes.Where(n => n.NodeInfos[n.AtomicIndex].sortOrder >= 2))
+                node.Asset.DrawNode(this, node.AtomicIndex, node.NodeInfos);
 
             foreach (IRenderableAsset a in renderableAssetsTrans
                 .OrderByDescending(GetTransparentRenderDepth)

@@ -41,6 +41,11 @@ public class AssetJSP : AssetRenderWareModel, IRenderableAsset
         model?.RenderJsp(renderer, Matrix.Identity, isSelected, _dontDrawMeshNumber, nodeInfos);
     }
 
+    public void DrawNode(SharpRenderer renderer, int atomicIndex, xJSPNodeInfo[] nodeInfos)
+    {
+        model?.RenderJsp(renderer, Matrix.Identity, isSelected, _dontDrawMeshNumber, nodeInfos, atomicIndex);
+    }
+
     public float? GetIntersectionPosition(SharpRenderer renderer, Ray ray)
     {
         if (!ShouldDraw(renderer))

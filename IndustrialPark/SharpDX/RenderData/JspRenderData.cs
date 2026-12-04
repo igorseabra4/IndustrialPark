@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace IndustrialPark.RenderData;
 
-[StructLayout(LayoutKind.Explicit, Size = 0x80)]
+[StructLayout(LayoutKind.Explicit, Size = 0x90)]
 public struct JspRenderData
 {
     [FieldOffset(0)]
@@ -29,4 +29,7 @@ public struct JspRenderData
 
     [FieldOffset(0x70)]
     public Vector4 SelectedObjectColor;
+
+    [FieldOffset(0x80)]
+    public float AlphaDiscard;
 }

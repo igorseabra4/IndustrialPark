@@ -627,7 +627,8 @@ public class RenderWareModelFile
         }
     }
 
-    public void RenderJsp(SharpRenderer renderer, Matrix world, bool isSelected, bool[] atomicFlags, xJSPNodeInfo[] nodeinfos)
+    public void RenderJsp(SharpRenderer renderer, Matrix world, bool isSelected, bool[] atomicFlags, xJSPNodeInfo[] nodeinfos,
+        int? atomicIndex = null)
     {
         jspRenderData.worldViewProjection = world * renderer.viewProjection;
         jspRenderData.FogColor = renderer.Fog?.FogColor.ToVector4() ?? Vector4.Zero;
@@ -641,16 +642,18 @@ public class RenderWareModelFile
         renderer.device.DeviceContext.PixelShader.SetConstantBuffer(0, renderer.jspBuffer.Buffer);
 
 #if DEBUG
-        SharpRenderer.TotalObjectsDrawn++;
+        if (atomicIndex == null)
+            SharpRenderer.TotalObjectsDrawn++;
 #endif
 
-        for (int i = meshList.Count - 1; i >= 0; i--)
+        for (int i = atomicIndex ?? meshList.Count - 1; i >= (atomicIndex ?? 0); i--)
         {
             if (meshList[i] == null || (dontDrawInvisible && atomicFlags[i]))
                 continue;
 
             renderer.device.SetDefaultDepthState();
             renderer.device.SetCullModeDefault();
+            jspRenderData.AlphaDiscard = 0;
 
             if (nodeinfos != null && nodeinfos.Length == meshList.Count)
             {
@@ -658,6 +661,7 @@ public class RenderWareModelFile
                     renderer.device.DisableDepthBufferWrite();
                 if (nodeinfos[i].DisableBackFaceCulling)
                     renderer.device.SetCullModeNone();
+                jspRenderData.AlphaDiscard = nodeinfos[i].AlphaDiscard / 255f;
             }
             renderer.device.ApplyRasterState();
 
