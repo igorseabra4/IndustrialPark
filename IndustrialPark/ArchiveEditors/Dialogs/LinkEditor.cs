@@ -95,14 +95,14 @@ namespace IndustrialPark.ArchiveEditors
             comboSendEvent.AutoCompleteSource = AutoCompleteSource.CustomSource;
 
             foreach (var assetEvent in events)
-                listBoxLinks.Items.Add(assetEvent);
+                listBoxLinks.Items.Add(assetEvent.Clone());
 
             Activated += (_, _) => UpdateReferenceColors();
         }
 
         public static Link[] GetLinks(Game game, Link[] links, LinkType linkType, uint thisAssetID)
         {
-            LinkEditor linkEditor = new LinkEditor(game, links, linkType, thisAssetID);
+            using LinkEditor linkEditor = new LinkEditor(game, links, linkType, thisAssetID);
             if (linkEditor.ShowDialog() == DialogResult.OK)
             {
                 var newLinks = linkEditor.listBoxLinks.Items.Cast<Link>();

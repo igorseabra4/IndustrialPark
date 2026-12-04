@@ -114,6 +114,8 @@ public class Link : GenericAssetDataContainer
         _game = game;
     }
 
+    public Link Clone() => (Link)MemberwiseClone();
+
     public Link(EndianBinaryReader reader, LinkType type, Game game)
     {
         _game = game;
