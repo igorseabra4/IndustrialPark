@@ -19,6 +19,17 @@ namespace IndustrialPark.SaveFile
 #endif
         }
 
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            if (e.CloseReason == CloseReason.WindowsShutDown)
+                return;
+            if (e.CloseReason == CloseReason.FormOwnerClosing)
+                return;
+
+            e.Cancel = true;
+            Hide();
+        }
+
         private SaveFileManager saveFileManager;
         private string currentFile;
 
