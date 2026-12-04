@@ -16,7 +16,7 @@ namespace IndustrialPark.Assets
 
         protected uint _model;
         [Category(categoryNameReferences), Description("Model or Model Info asset"), ValidReferenceRequired]
-        public AssetID Model
+        public virtual AssetID Model
         {
             get => _model;
             set => _model = value;

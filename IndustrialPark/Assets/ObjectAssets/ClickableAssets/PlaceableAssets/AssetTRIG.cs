@@ -22,6 +22,13 @@ namespace IndustrialPark.Assets
         private const string categoryName = "Trigger";
         public override string AssetInfo => Shape.ToString();
 
+        [Category(categoryNameReferences), IgnoreReferenceDisplay]
+        public override AssetID Model
+        {
+            get => _model;
+            set => _model = value;
+        }
+
         [Category(categoryName)]
         public TriggerShape Shape
         {

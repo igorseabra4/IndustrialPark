@@ -76,12 +76,13 @@ public class AssetReferenceDisplayTests
             AssertGridToolTip(grid, nameof(ReferenceProperties.Reference), "Asset not found in open archives.");
             AssertGridToolTip(grid, nameof(ReferenceProperties.Empty), "");
             AssertGridToolTip(grid, nameof(ReferenceProperties.Ignored), "");
+            AssertGridToolTip(grid, nameof(ReferenceProperties.Reference), "Asset not found in open archives.");
 
             archiveEditor.archive.AddNewAsset(missing, archiveEditor.archive.AddLayer());
             Program.ArchiveManager.NotifyAssetReferencesChanged();
             Application.DoEvents();
             Assert.NotEqual(expected.ToArgb(), ValueBackground(grid, nameof(ReferenceProperties.Reference)).ToArgb());
-            AssertGridToolTip(grid, nameof(ReferenceProperties.Reference), "");
+            AssertGridToolTip(grid, nameof(ReferenceProperties.Reference), "", movePointer: false);
 
             Program.ArchiveEditors.Remove(archiveEditor);
             Program.ArchiveManager.NotifyAssetReferencesChanged();
@@ -111,6 +112,122 @@ public class AssetReferenceDisplayTests
 
             Assert.Equal(Color.Yellow.ToArgb(), ValueBackground(grid, nameof(NestedReference.NestedAsset)).ToArgb());
             Assert.Equal(Color.Yellow.ToArgb(), ValueBackground(grid, "[0]").ToArgb());
+            Assert.Equal(Color.Red.ToArgb(), ValueBackground(grid, nameof(NestedReference.RequiredNested)).ToArgb());
+        });
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RequiredZeroReferencesAreRedAndUpdateWhenEdited(bool darkMode)
+    {
+        RunOnSta(() =>
+        {
+            Program.IsDarkMode = darkMode;
+            using var archiveEditor = CreateArchiveEditor();
+            Program.ArchiveEditors.Add(archiveEditor);
+            var present = new AssetCNTR("present");
+            archiveEditor.archive.AddNewAsset(present, archiveEditor.archive.AddLayer());
+            var properties = new RequiredReferenceProperties();
+            using var form = new TestForm();
+            using var grid = new AssetReferencePropertyGrid { Dock = DockStyle.Fill, PropertySort = PropertySort.NoSort };
+            form.Controls.Add(grid);
+            grid.SelectedObject = DynamicTypeDescriptor.Create(properties);
+            form.Show();
+            Application.DoEvents();
+
+            var view = grid.Controls.Cast<Control>().Single(control => control.AccessibilityObject.Role == AccessibleRole.Table);
+            var edit = view.Controls.OfType<TextBox>().Single();
+            Assert.Equal(Color.Red.ToArgb(), ValueBackground(grid, nameof(RequiredReferenceProperties.Required)).ToArgb());
+            Assert.Equal(Color.Red, edit.BackColor);
+            Assert.NotEqual(Color.Red.ToArgb(), ValueBackground(grid, nameof(RequiredReferenceProperties.Optional)).ToArgb());
+            Assert.NotEqual(Color.Red.ToArgb(), ValueBackground(grid, nameof(RequiredReferenceProperties.Ignored)).ToArgb());
+            AssertGridToolTip(grid, nameof(RequiredReferenceProperties.Required), "");
+
+            properties.Required = "not_loaded";
+            grid.Refresh();
+            Assert.Equal(AssetReferenceDisplay.MissingBackColor.ToArgb(),
+                ValueBackground(grid, nameof(RequiredReferenceProperties.Required)).ToArgb());
+            AssertGridToolTip(grid, nameof(RequiredReferenceProperties.Required), "Asset not found in open archives.", movePointer: false);
+
+            properties.Required = present.assetID;
+            grid.Refresh();
+            Color normal = ValueBackground(grid, nameof(RequiredReferenceProperties.Optional));
+            Assert.Equal(normal.ToArgb(), ValueBackground(grid, nameof(RequiredReferenceProperties.Required)).ToArgb());
+            Assert.Equal(grid.ViewBackColor, edit.BackColor);
+            AssertGridToolTip(grid, nameof(RequiredReferenceProperties.Required), "", movePointer: false);
+
+            properties.Required = 0;
+            grid.Refresh();
+            Assert.Equal(Color.Red.ToArgb(), ValueBackground(grid, nameof(RequiredReferenceProperties.Required)).ToArgb());
+            GridItem root = grid.SelectedGridItem;
+            while (root.Parent != null)
+                root = root.Parent;
+            grid.SelectedGridItem = root.GridItems.Cast<GridItem>()
+                .Single(item => item.Label == nameof(RequiredReferenceProperties.Optional));
+            grid.Refresh();
+            Assert.Equal(normal.ToArgb(), ValueBackground(grid, nameof(RequiredReferenceProperties.Optional)).ToArgb());
+            Assert.Equal(grid.ViewBackColor, edit.BackColor);
+        });
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void ModelRequiredStateUsesTheActualPropertyDeclaration(bool trigger, bool dynamicDescriptor)
+    {
+        RunOnSta(() =>
+        {
+            EntityAsset asset = trigger
+                ? new AssetTRIG("trigger", new SharpDX.Vector3(), AssetTemplate.Sphere_Trigger)
+                : new AssetSIMP("simple", new SharpDX.Vector3(), AssetTemplate.Null);
+            using var form = new TestForm();
+            using var grid = new AssetReferencePropertyGrid { Dock = DockStyle.Fill, PropertySort = PropertySort.NoSort };
+            form.Controls.Add(grid);
+            grid.SelectedObject = dynamicDescriptor ? DynamicTypeDescriptor.Create(asset) : asset;
+            form.Show();
+            Application.DoEvents();
+            GridItem root = grid.SelectedGridItem;
+            while (root.Parent != null)
+                root = root.Parent;
+            grid.SelectedGridItem = root.GridItems.Cast<GridItem>().Single(item => item.Label == nameof(EntityAsset.Model));
+            grid.Refresh();
+
+            Color expected = trigger ? grid.ViewBackColor : Color.Red;
+            Assert.Equal(expected.ToArgb(), ValueBackground(grid, nameof(EntityAsset.Model)).ToArgb());
+            var view = grid.Controls.Cast<Control>().Single(control => control.AccessibilityObject.Role == AccessibleRole.Table);
+            Assert.Equal(expected, view.Controls.OfType<TextBox>().Single().BackColor);
+            AssertGridToolTip(grid, nameof(EntityAsset.Model), "");
+
+            asset.Model = "missing_model";
+            grid.Refresh();
+            Assert.Equal(Color.Yellow.ToArgb(), ValueBackground(grid, nameof(EntityAsset.Model)).ToArgb());
+            AssertGridToolTip(grid, nameof(EntityAsset.Model), "Asset not found in open archives.", movePointer: false);
+        });
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RequiredZeroTakesPriorityOverNotLoadedInMultiSelection(bool reverse)
+    {
+        RunOnSta(() =>
+        {
+            using var form = new TestForm();
+            using var grid = new AssetReferencePropertyGrid { Dock = DockStyle.Fill, PropertySort = PropertySort.NoSort };
+            form.Controls.Add(grid);
+            object[] selected =
+            [
+                DynamicTypeDescriptor.Create(new RequiredReferenceProperties { Required = "not_loaded" }),
+                DynamicTypeDescriptor.Create(new RequiredReferenceProperties()),
+            ];
+            grid.SelectedObjects = reverse ? selected.Reverse().ToArray() : selected;
+            form.Show();
+            Application.DoEvents();
+
+            Assert.Equal(Color.Red.ToArgb(), ValueBackground(grid, nameof(RequiredReferenceProperties.Required)).ToArgb());
         });
     }
 
@@ -137,6 +254,52 @@ public class AssetReferenceDisplayTests
             Assert.Equal(Color.Yellow.ToArgb(), ValueBackground(grid, nameof(ReferenceProperties.Reference)).ToArgb());
             Assert.NotEqual(Color.Yellow.ToArgb(), ValueBackground(grid, nameof(ReferenceProperties.Ignored)).ToArgb());
             AssertGridToolTip(grid, nameof(ReferenceProperties.Ignored), "");
+        });
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void MultiSelectionHighlightsDifferingNestedAndArrayReferences(bool reverse)
+    {
+        RunOnSta(() =>
+        {
+            using var archiveEditor = CreateArchiveEditor();
+            Program.ArchiveEditors.Add(archiveEditor);
+            var present = new AssetCNTR("present");
+            archiveEditor.archive.AddNewAsset(present, archiveEditor.archive.AddLayer());
+            var first = new NestedProperties
+            {
+                Nested = new NestedReference { NestedAsset = present.assetID },
+                References = [present.assetID, 0],
+            };
+            var second = new NestedProperties
+            {
+                References = ["missing_array_reference", 0],
+            };
+            using var form = new TestForm();
+            using var grid = new AssetReferencePropertyGrid { Dock = DockStyle.Fill, PropertySort = PropertySort.NoSort };
+            form.Controls.Add(grid);
+            object[] selected = [DynamicTypeDescriptor.Create(first), DynamicTypeDescriptor.Create(second)];
+            grid.SelectedObjects = reverse ? selected.Reverse().ToArray() : selected;
+            form.Show();
+            Application.DoEvents();
+            GridItem root = grid.SelectedGridItem;
+            while (root.Parent != null)
+                root = root.Parent;
+            root.GridItems.Cast<GridItem>().Single(item => item.Label == nameof(NestedProperties.Nested)).Expanded = true;
+            root.GridItems.Cast<GridItem>().Single(item => item.Label == nameof(NestedProperties.References)).Expanded = true;
+            Application.DoEvents();
+
+            Assert.Equal(Color.Yellow.ToArgb(), ValueBackground(grid, nameof(NestedReference.NestedAsset)).ToArgb());
+            Assert.Equal(Color.Yellow.ToArgb(), ValueBackground(grid, "[0]").ToArgb());
+            Assert.NotEqual(Color.Yellow.ToArgb(), ValueBackground(grid, "[1]").ToArgb());
+            AssertGridToolTip(grid, "[0]", "Asset not found in open archives.");
+
+            second.References[0] = present.assetID;
+            grid.Refresh();
+            Assert.NotEqual(Color.Yellow.ToArgb(), ValueBackground(grid, "[0]").ToArgb());
+            AssertGridToolTip(grid, "[0]", "", movePointer: false);
         });
     }
 
@@ -305,15 +468,17 @@ public class AssetReferenceDisplayTests
         });
     }
 
-    private static void AssertGridToolTip(AssetReferencePropertyGrid grid, string propertyName, string expected)
+    private static void AssertGridToolTip(AssetReferencePropertyGrid grid, string propertyName, string expected,
+        bool movePointer = true)
     {
         var view = grid.Controls.Cast<Control>().Single(control => control.AccessibilityObject.Role == AccessibleRole.Table);
         var accessible = view.AccessibilityObject;
         var entry = Enumerable.Range(0, accessible.GetChildCount()).Select(accessible.GetChild)
             .Single(child => child.Name == propertyName);
         Rectangle bounds = view.RectangleToClient(entry.Bounds);
-        typeof(Control).GetMethod("OnMouseMove", BindingFlags.Instance | BindingFlags.NonPublic)
-            .Invoke(view, [new MouseEventArgs(MouseButtons.None, 0, bounds.Right - 8, bounds.Top + bounds.Height / 2, 0)]);
+        if (movePointer)
+            typeof(Control).GetMethod("OnMouseMove", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(view, [new MouseEventArgs(MouseButtons.None, 0, bounds.Right - 8, bounds.Top + bounds.Height / 2, 0)]);
         object window = typeof(AssetReferencePropertyGrid).GetField("gridWindow",
             BindingFlags.Instance | BindingFlags.NonPublic).GetValue(grid);
         var toolTip = (ToolTip)window.GetType().GetField("referenceToolTip",
@@ -398,6 +563,17 @@ public class AssetReferenceDisplayTests
     public sealed class NestedReference
     {
         public AssetID NestedAsset { get; set; } = "missing_nested_reference";
+        [ValidReferenceRequired]
+        public AssetID RequiredNested { get; set; }
+    }
+
+    public sealed class RequiredReferenceProperties
+    {
+        [ValidReferenceRequired]
+        public AssetID Required { get; set; }
+        public AssetID Optional { get; set; }
+        [ValidReferenceRequired, IgnoreReferenceDisplay]
+        public AssetID Ignored { get; set; }
     }
 
     private sealed class TestForm : Form
