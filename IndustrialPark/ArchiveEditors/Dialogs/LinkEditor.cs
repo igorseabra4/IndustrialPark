@@ -21,6 +21,9 @@ namespace IndustrialPark.ArchiveEditors
             this.thisAssetID = thisAssetID;
 
             bgColor = textBoxTargetAsset.BackColor;
+            foreach (TextBox textBox in new[] { textBoxTargetAsset, textBoxArgumentAsset, textBoxSourceCheckOrFlags,
+                textBox1, textBox2, textBox3, textBox4 })
+                referenceDefaults.Add(textBox, (textBox.ForeColor, toolTip1.GetToolTip(textBox)));
 
             groupBoxEventData.Enabled = false;
 
@@ -119,6 +122,7 @@ namespace IndustrialPark.ArchiveEditors
         }
 
         private readonly Color bgColor;
+        private readonly Dictionary<TextBox, (Color ForeColor, string ToolTip)> referenceDefaults = [];
         private bool ProgramIsChangingStuff = false;
         private bool ListBoxShouldUpdate = true;
 
@@ -137,19 +141,42 @@ namespace IndustrialPark.ArchiveEditors
                 UpdateReferenceColor(textBox3);
                 UpdateReferenceColor(textBox4);
             }
+            else
+            {
+                ResetReferenceDisplay(textBox1);
+                ResetReferenceDisplay(textBox2);
+                ResetReferenceDisplay(textBox3);
+                ResetReferenceDisplay(textBox4);
+            }
         }
 
         private void UpdateReferenceColor(TextBox textBox)
         {
+            ResetReferenceDisplay(textBox);
             try
             {
                 bool missing = AssetReferenceDisplay.IsMissing(GetAssetID(textBox.Text));
                 textBox.BackColor = missing ? AssetReferenceDisplay.MissingBackColor : bgColor;
+                if (missing)
+                {
+                    textBox.ForeColor = AssetReferenceDisplay.MissingForeColor;
+                    if (referenceDefaults.TryGetValue(textBox, out (Color ForeColor, string ToolTip) value))
+                        toolTip1.SetToolTip(textBox, value.ToolTip + '\n' + AssetReferenceDisplay.MissingToolTip);
+                    else
+                        toolTip1.SetToolTip(textBox, AssetReferenceDisplay.MissingToolTip);
+                }
             }
             catch (Exception ex) when (ex is FormatException or OverflowException)
             {
-                textBox.BackColor = AssetReferenceDisplay.MissingBackColor;
+                textBox.BackColor = Color.Red;
             }
+        }
+
+        private void ResetReferenceDisplay(TextBox textBox)
+        {
+            textBox.BackColor = bgColor;
+            textBox.ForeColor = referenceDefaults[textBox].ForeColor;
+            toolTip1.SetToolTip(textBox, referenceDefaults[textBox].ToolTip);
         }
 
         private string GetAssetName(AssetID assetID) => HexUIntTypeConverter.StringFromAssetID(assetID);
@@ -343,7 +370,7 @@ namespace IndustrialPark.ArchiveEditors
         {
             if (!ProgramIsChangingStuff)
             {
-                textBoxTargetAsset.BackColor = bgColor;
+                ResetReferenceDisplay(textBoxTargetAsset);
 
                 try
                 {
@@ -363,7 +390,7 @@ namespace IndustrialPark.ArchiveEditors
         {
             if (!ProgramIsChangingStuff)
             {
-                textBoxArgumentAsset.BackColor = bgColor;
+                ResetReferenceDisplay(textBoxArgumentAsset);
 
                 try
                 {
@@ -382,7 +409,7 @@ namespace IndustrialPark.ArchiveEditors
         {
             if (!ProgramIsChangingStuff)
             {
-                textBoxSourceCheckOrFlags.BackColor = bgColor;
+                ResetReferenceDisplay(textBoxSourceCheckOrFlags);
 
                 try
                 {
@@ -501,7 +528,7 @@ namespace IndustrialPark.ArchiveEditors
 
         private void textBox1_TextChanged(object sender, EventArgs e)
         {
-            textBox1.BackColor = bgColor;
+            ResetReferenceDisplay(textBox1);
 
             if (!ProgramIsChangingStuff)
             {
@@ -526,7 +553,7 @@ namespace IndustrialPark.ArchiveEditors
 
         private void textBox2_TextChanged(object sender, EventArgs e)
         {
-            textBox2.BackColor = bgColor;
+            ResetReferenceDisplay(textBox2);
 
             if (!ProgramIsChangingStuff)
             {
@@ -551,7 +578,7 @@ namespace IndustrialPark.ArchiveEditors
 
         private void textBox3_TextChanged(object sender, EventArgs e)
         {
-            textBox3.BackColor = bgColor;
+            ResetReferenceDisplay(textBox3);
 
             if (!ProgramIsChangingStuff)
             {
@@ -576,7 +603,7 @@ namespace IndustrialPark.ArchiveEditors
 
         private void textBox4_TextChanged(object sender, EventArgs e)
         {
-            textBox4.BackColor = bgColor;
+            ResetReferenceDisplay(textBox4);
 
             if (!ProgramIsChangingStuff)
             {

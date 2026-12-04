@@ -68,4 +68,8 @@ namespace IndustrialPark.Assets
 
     [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field, AllowMultiple = false, Inherited = false)]
     public class IgnoreVerificationAttribute : Attribute { }
+
+    /// <summary>Disables unloaded-reference highlighting and tooltips for an AssetID property.</summary>
+    [AttributeUsage(AttributeTargets.Property, AllowMultiple = false, Inherited = false)]
+    public class IgnoreReferenceDisplayAttribute : Attribute { }
 }

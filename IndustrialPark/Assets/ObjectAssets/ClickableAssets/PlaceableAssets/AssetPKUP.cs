@@ -25,7 +25,7 @@ namespace IndustrialPark.Assets
         [Category(categoryName)]
         public AssetByte Shape { get => TypeFlag; set => TypeFlag = value; }
 
-        [Category(categoryName)]
+        [Category(categoryName), IgnoreReferenceDisplay]
         public AssetID PickReferenceID { get; set; }
 
         [Category(categoryName)]
@@ -294,7 +294,7 @@ namespace IndustrialPark.Assets
 
         public override bool DontRender => dontRender;
 
-        [Category(categoryName)]
+        [Category(categoryName), IgnoreReferenceDisplay]
         public AssetID PickupModel => AssetPICK.pickEntries.TryGetValue(PickReferenceID, out uint value) ? value : PickReferenceID;
 
         protected override void CreateBoundingBox(SharpRenderer renderer)

@@ -3,6 +3,7 @@ using IndustrialPark;
 using IndustrialPark.ArchiveEditors;
 using IndustrialPark.Archives;
 using IndustrialPark.Assets;
+using Newtonsoft.Json;
 using System;
 using System.ComponentModel;
 using System.Drawing;
@@ -46,11 +47,14 @@ public class AssetReferenceDisplayTests
         });
     }
 
-    [Fact]
-    public void PropertyGridPaintsMissingValuesAndRestoresThemWhenReferencesBecomeAvailable()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void PropertyGridPaintsMissingValuesAndRestoresThemWhenReferencesBecomeAvailable(bool darkMode)
     {
         RunOnSta(() =>
         {
+            Program.IsDarkMode = darkMode;
             using var archiveEditor = CreateArchiveEditor();
             Program.ArchiveEditors.Add(archiveEditor);
             var missing = new AssetCNTR("missing");
@@ -63,20 +67,26 @@ public class AssetReferenceDisplayTests
             form.Show();
             Application.DoEvents();
 
-            Assert.Equal(Color.Red.ToArgb(), ValueBackground(grid, nameof(ReferenceProperties.Reference)).ToArgb());
-            Assert.Equal(Color.Red.ToArgb(), ValueBackground(grid, nameof(ReferenceProperties.Unknown)).ToArgb());
-            Assert.NotEqual(Color.Red.ToArgb(), ValueBackground(grid, nameof(ReferenceProperties.Empty)).ToArgb());
-            Assert.NotEqual(Color.Red.ToArgb(), ValueBackground(grid, nameof(ReferenceProperties.Number)).ToArgb());
+            Color expected = darkMode ? Color.FromArgb(110, 95, 0) : Color.Yellow;
+            Assert.Equal(expected.ToArgb(), ValueBackground(grid, nameof(ReferenceProperties.Reference)).ToArgb());
+            Assert.Equal(expected.ToArgb(), ValueBackground(grid, nameof(ReferenceProperties.Unknown)).ToArgb());
+            Assert.NotEqual(expected.ToArgb(), ValueBackground(grid, nameof(ReferenceProperties.Empty)).ToArgb());
+            Assert.NotEqual(expected.ToArgb(), ValueBackground(grid, nameof(ReferenceProperties.Number)).ToArgb());
+            Assert.NotEqual(expected.ToArgb(), ValueBackground(grid, nameof(ReferenceProperties.Ignored)).ToArgb());
+            AssertGridToolTip(grid, nameof(ReferenceProperties.Reference), "Asset not found in open archives.");
+            AssertGridToolTip(grid, nameof(ReferenceProperties.Empty), "");
+            AssertGridToolTip(grid, nameof(ReferenceProperties.Ignored), "");
 
             archiveEditor.archive.AddNewAsset(missing, archiveEditor.archive.AddLayer());
             Program.ArchiveManager.NotifyAssetReferencesChanged();
             Application.DoEvents();
-            Assert.NotEqual(Color.Red.ToArgb(), ValueBackground(grid, nameof(ReferenceProperties.Reference)).ToArgb());
+            Assert.NotEqual(expected.ToArgb(), ValueBackground(grid, nameof(ReferenceProperties.Reference)).ToArgb());
+            AssertGridToolTip(grid, nameof(ReferenceProperties.Reference), "");
 
             Program.ArchiveEditors.Remove(archiveEditor);
             Program.ArchiveManager.NotifyAssetReferencesChanged();
             Application.DoEvents();
-            Assert.Equal(Color.Red.ToArgb(), ValueBackground(grid, nameof(ReferenceProperties.Reference)).ToArgb());
+            Assert.Equal(expected.ToArgb(), ValueBackground(grid, nameof(ReferenceProperties.Reference)).ToArgb());
         });
     }
 
@@ -99,8 +109,8 @@ public class AssetReferenceDisplayTests
             properties.Cast<GridItem>().Single(item => item.Label == nameof(NestedProperties.References)).Expanded = true;
             Application.DoEvents();
 
-            Assert.Equal(Color.Red.ToArgb(), ValueBackground(grid, nameof(NestedReference.NestedAsset)).ToArgb());
-            Assert.Equal(Color.Red.ToArgb(), ValueBackground(grid, "[0]").ToArgb());
+            Assert.Equal(Color.Yellow.ToArgb(), ValueBackground(grid, nameof(NestedReference.NestedAsset)).ToArgb());
+            Assert.Equal(Color.Yellow.ToArgb(), ValueBackground(grid, "[0]").ToArgb());
         });
     }
 
@@ -118,24 +128,29 @@ public class AssetReferenceDisplayTests
             form.Controls.Add(grid);
             grid.SelectedObjects =
             [
-                DynamicTypeDescriptor.Create(new ReferenceProperties { Reference = present.assetID }),
+                DynamicTypeDescriptor.Create(new ReferenceProperties { Reference = present.assetID, Ignored = present.assetID }),
                 DynamicTypeDescriptor.Create(new ReferenceProperties { Reference = "missing" }),
             ];
             form.Show();
             Application.DoEvents();
 
-            Assert.Equal(Color.Red.ToArgb(), ValueBackground(grid, nameof(ReferenceProperties.Reference)).ToArgb());
+            Assert.Equal(Color.Yellow.ToArgb(), ValueBackground(grid, nameof(ReferenceProperties.Reference)).ToArgb());
+            Assert.NotEqual(Color.Yellow.ToArgb(), ValueBackground(grid, nameof(ReferenceProperties.Ignored)).ToArgb());
+            AssertGridToolTip(grid, nameof(ReferenceProperties.Ignored), "");
         });
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void LinkEditorColorsLoadedEditedAndRefreshedReferences(bool legacy)
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void LinkEditorColorsLoadedEditedAndRefreshedReferences(bool legacy, bool darkMode)
     {
         RunOnSta(() =>
         {
             HexUIntTypeConverter.Legacy = legacy;
+            Program.IsDarkMode = darkMode;
             LinkListEditor.LinkType = LinkType.Normal;
             using var archiveEditor = CreateArchiveEditor();
             Program.ArchiveEditors.Add(archiveEditor);
@@ -161,28 +176,154 @@ public class AssetReferenceDisplayTests
             var source = (TextBox)editor.Controls.Find("textBoxSourceCheckOrFlags", true).Single();
             var parameter = (TextBox)editor.Controls.Find("textBox1", true).Single();
             var assetMode = (CheckBox)editor.Controls.Find("checkBoxHex", true).Single();
+            var toolTip = (ToolTip)typeof(LinkEditor).GetField("toolTip1",
+                BindingFlags.Instance | BindingFlags.NonPublic).GetValue(editor);
+            string originalTargetToolTip = toolTip.GetToolTip(target);
+            string originalParameterToolTip = toolTip.GetToolTip(parameter);
             Color normal = target.BackColor;
             links.SelectedIndex = 0;
 
-            Assert.Equal(Color.Red, target.BackColor);
+            Color expected = darkMode ? Color.FromArgb(110, 95, 0) : Color.Yellow;
+            Assert.Equal(expected, target.BackColor);
+            Assert.Equal(darkMode ? Color.White : Color.Black, target.ForeColor);
+            Assert.Equal(originalTargetToolTip + "\nAsset not found in open archives.", toolTip.GetToolTip(target));
             Assert.Equal(normal, argument.BackColor);
-            Assert.Equal(Color.Red, source.BackColor);
+            Assert.Equal(expected, source.BackColor);
             assetMode.Checked = true;
-            Assert.Equal(Color.Red, parameter.BackColor);
+            Assert.Equal(expected, parameter.BackColor);
+            Assert.Equal(originalParameterToolTip + "\nAsset not found in open archives.", toolTip.GetToolTip(parameter));
             assetMode.Checked = false;
             Assert.Equal(normal, parameter.BackColor);
+            Assert.Equal(originalParameterToolTip, toolTip.GetToolTip(parameter));
             target.Text = HexUIntTypeConverter.StringFromAssetID(present.assetID);
             Assert.Equal(normal, target.BackColor);
+            Assert.Equal(originalTargetToolTip, toolTip.GetToolTip(target));
             target.Text = HexUIntTypeConverter.StringFromAssetID(missing.assetID);
+            Assert.Equal(expected, target.BackColor);
+            target.Text = "0xINVALID";
             Assert.Equal(Color.Red, target.BackColor);
-
-            _ = editor.Handle;
-            archiveEditor.archive.AddNewAsset(missing, layer);
-            Program.ArchiveManager.NotifyAssetReferencesChanged();
-            Application.DoEvents();
-            Assert.Equal(normal, target.BackColor);
-            Assert.Equal(normal, source.BackColor);
+            Assert.Equal(originalTargetToolTip, toolTip.GetToolTip(target));
         });
+    }
+
+    [Theory]
+    [InlineData(LinkType.Normal, DialogResult.Cancel)]
+    [InlineData(LinkType.Normal, DialogResult.None)]
+    [InlineData(LinkType.Normal, DialogResult.OK)]
+    [InlineData(LinkType.Timed, DialogResult.Cancel)]
+    [InlineData(LinkType.Timed, DialogResult.None)]
+    [InlineData(LinkType.Timed, DialogResult.OK)]
+    [InlineData(LinkType.Progress, DialogResult.Cancel)]
+    [InlineData(LinkType.Progress, DialogResult.None)]
+    [InlineData(LinkType.Progress, DialogResult.OK)]
+    [InlineData(LinkType.TimedRotu, DialogResult.Cancel)]
+    [InlineData(LinkType.TimedRotu, DialogResult.None)]
+    [InlineData(LinkType.TimedRotu, DialogResult.OK)]
+    public void LinkEditorOnlyReturnsEditsOnConfirmation(LinkType linkType, DialogResult result)
+    {
+        RunOnSta(() =>
+        {
+            LinkListEditor.LinkType = linkType;
+            var original = new Link(Game.BFBB)
+            {
+                TargetAsset = "original_target",
+                ArgumentAsset = "original_argument",
+                SourceCheckAsset = "original_source",
+                EventReceiveID = 1,
+                EventSendID = 2,
+                Parameter1 = 0x7FC01234,
+                Parameter2 = 2,
+                Parameter3 = 3,
+                Parameter4 = 4,
+                Time = 7.5f,
+                Flags = 17,
+                Enabled = true,
+            };
+            Link[] originals = [original, new Link(Game.BFBB) { TargetAsset = "second_target" }];
+            string before = JsonConvert.SerializeObject(originals);
+            Exception failure = null;
+            using var timer = new System.Windows.Forms.Timer { Interval = 10 };
+            timer.Tick += (_, _) =>
+            {
+                timer.Stop();
+                var editor = Application.OpenForms.OfType<LinkEditor>().Single();
+                editor.Location = new Point(-20000, -20000);
+                try
+                {
+                    var list = (ListBox)editor.Controls.Find("listBoxLinks", true).Single();
+                    var working = (Link)list.Items[0];
+                    Assert.NotSame(original, working);
+                    Assert.Equal(before, JsonConvert.SerializeObject(list.Items.Cast<Link>().ToArray()));
+                    list.SelectedIndex = 0;
+                    var target = (TextBox)editor.Controls.Find("textBoxTargetAsset", true).Single();
+                    target.Text = "edited_target";
+                    var assetMode = (CheckBox)editor.Controls.Find("checkBoxHex", true).Single();
+                    assetMode.Checked = true;
+                    var parameter = (TextBox)editor.Controls.Find("textBox1", true).Single();
+                    parameter.Text = "edited_parameter";
+                    working.Time = 5;
+                    working.Flags = 42;
+                    working.Enabled = false;
+                    Assert.Equal(before, JsonConvert.SerializeObject(originals));
+
+                    list.ClearSelected();
+                    list.SelectedIndex = 1;
+                    ((Button)editor.Controls.Find("buttonRemove", true).Single()).PerformClick();
+                    ((Button)editor.Controls.Find("buttonAdd", true).Single()).PerformClick();
+                    if (result == DialogResult.None)
+                        editor.Close();
+                    else
+                        ((Button)editor.Controls.Find(result == DialogResult.OK ? "buttonOK" : "buttonCancel", true).Single())
+                            .PerformClick();
+                }
+                catch (Exception exception)
+                {
+                    failure = exception;
+                    editor.Close();
+                }
+            };
+            timer.Start();
+
+            Link[] edited = LinkEditor.GetLinks(Game.BFBB, originals, linkType, 0);
+
+            if (failure != null)
+                ExceptionDispatchInfo.Capture(failure).Throw();
+            Assert.Equal(before, JsonConvert.SerializeObject(originals));
+            if (result != DialogResult.OK)
+                Assert.Null(edited);
+            else
+            {
+                Assert.Equal(2, edited.Length);
+                var changed = Assert.Single(edited, link => link.TargetAsset == new AssetID("edited_target"));
+                Assert.Equal(new AssetID("edited_parameter"), changed.Parameter1);
+                Assert.Equal(5, changed.Time);
+                Assert.Equal(42, changed.Flags);
+                Assert.False(changed.Enabled);
+                if (linkType is LinkType.Timed or LinkType.TimedRotu)
+                    Assert.Equal(new[] { 0f, 5f }, edited.Select(link => link.Time).ToArray());
+            }
+        });
+    }
+
+    private static void AssertGridToolTip(AssetReferencePropertyGrid grid, string propertyName, string expected)
+    {
+        var view = grid.Controls.Cast<Control>().Single(control => control.AccessibilityObject.Role == AccessibleRole.Table);
+        var accessible = view.AccessibilityObject;
+        var entry = Enumerable.Range(0, accessible.GetChildCount()).Select(accessible.GetChild)
+            .Single(child => child.Name == propertyName);
+        Rectangle bounds = view.RectangleToClient(entry.Bounds);
+        typeof(Control).GetMethod("OnMouseMove", BindingFlags.Instance | BindingFlags.NonPublic)
+            .Invoke(view, [new MouseEventArgs(MouseButtons.None, 0, bounds.Right - 8, bounds.Top + bounds.Height / 2, 0)]);
+        object window = typeof(AssetReferencePropertyGrid).GetField("gridWindow",
+            BindingFlags.Instance | BindingFlags.NonPublic).GetValue(grid);
+        var toolTip = (ToolTip)window.GetType().GetField("referenceToolTip",
+            BindingFlags.Instance | BindingFlags.NonPublic).GetValue(window);
+        Assert.Equal(expected, toolTip.GetToolTip(view));
+        if (grid.SelectedGridItem.Label == propertyName)
+        {
+            var edit = view.Controls.OfType<TextBox>().Single();
+            Assert.Equal(expected, toolTip.GetToolTip(edit));
+        }
     }
 
     private static Color ValueBackground(AssetReferencePropertyGrid grid, string propertyName)
@@ -210,12 +351,14 @@ public class AssetReferenceDisplayTests
             var archiveManager = Program.ArchiveManager;
             var names = Program.NameRepository;
             bool legacy = HexUIntTypeConverter.Legacy;
+            bool darkMode = Program.IsDarkMode;
             LinkType linkType = LinkListEditor.LinkType;
             try
             {
                 Program.ArchiveManager = new ArchiveEditorManager();
                 Program.NameRepository = new NameRepository();
                 HexUIntTypeConverter.Legacy = false;
+                Program.IsDarkMode = false;
                 action();
             }
             catch (Exception exception) { failure = exception; }
@@ -224,6 +367,7 @@ public class AssetReferenceDisplayTests
                 Program.ArchiveManager = archiveManager;
                 Program.NameRepository = names;
                 HexUIntTypeConverter.Legacy = legacy;
+                Program.IsDarkMode = darkMode;
                 LinkListEditor.LinkType = linkType;
             }
         });
@@ -236,6 +380,8 @@ public class AssetReferenceDisplayTests
 
     public sealed class ReferenceProperties
     {
+        [IgnoreReferenceDisplay]
+        public AssetID Ignored { get; set; } = "ignored_missing_reference";
         public AssetID Reference { get; set; }
         public AssetID Unknown { get; set; } = (AssetID)0x12345678;
         public AssetID Empty { get; set; }

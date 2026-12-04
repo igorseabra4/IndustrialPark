@@ -8,6 +8,7 @@ namespace IndustrialPark.Assets
 {
     public class EntryTPIK : GenericAssetDataContainer
     {
+        [IgnoreReferenceDisplay]
         public AssetID PickupHash { get; set; }
         [ValidReferenceRequired]
         public AssetID Model { get; set; }

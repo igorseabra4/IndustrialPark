@@ -28,7 +28,7 @@ public class AssetReferencePropertyGrid : PropertyGrid
     {
         if (gridWindow != null)
             Program.ArchiveManager.AssetReferencesChanged -= ReferencesChanged;
-        gridWindow?.ReleaseHandle();
+        gridWindow?.Dispose();
         gridWindow = null;
         base.OnHandleDestroyed(e);
     }
@@ -59,6 +59,9 @@ public class AssetReferencePropertyGrid : PropertyGrid
 
     private bool IsMissingReference(GridItem item)
     {
+        if (item.PropertyDescriptor?.Attributes[typeof(IgnoreReferenceDisplayAttribute)] != null)
+            return false;
+
         if (item.Value is AssetID assetID)
             return AssetReferenceDisplay.IsMissing(assetID);
         if (item.PropertyDescriptor?.PropertyType != typeof(AssetID))
@@ -91,11 +94,13 @@ public class AssetReferencePropertyGrid : PropertyGrid
         return false;
     }
 
-    private sealed class ReferenceGridWindow : NativeWindow
+    private sealed class ReferenceGridWindow : NativeWindow, IDisposable
     {
         private readonly AssetReferencePropertyGrid owner;
         private readonly Control view;
         private readonly PropertyInfo labelWidth;
+        private readonly ToolTip referenceToolTip = new();
+        private readonly List<Rectangle> missingBounds = [];
 
         internal ReferenceGridWindow(AssetReferencePropertyGrid owner, Control view)
         {
@@ -105,6 +110,22 @@ public class AssetReferencePropertyGrid : PropertyGrid
             labelWidth = view.GetType().GetProperty("LabelWidth", BindingFlags.Instance | BindingFlags.Public)
                 ?? throw new MissingMemberException(view.GetType().FullName, "LabelWidth");
             AssignHandle(view.Handle);
+            view.MouseMove += ViewMouseMove;
+        }
+
+        public void Dispose()
+        {
+            view.MouseMove -= ViewMouseMove;
+            referenceToolTip.Dispose();
+            ReleaseHandle();
+        }
+
+        private void ViewMouseMove(object sender, MouseEventArgs e)
+        {
+            string text = missingBounds.Any(bounds => bounds.Contains(e.Location))
+                ? AssetReferenceDisplay.MissingToolTip : "";
+            if (referenceToolTip.GetToolTip(view) != text)
+                referenceToolTip.SetToolTip(view, text);
         }
 
         protected override void WndProc(ref Message m)
@@ -124,6 +145,7 @@ public class AssetReferencePropertyGrid : PropertyGrid
 
         private void PaintReferences(Graphics graphics)
         {
+            missingBounds.Clear();
             GridItem root = owner.SelectedGridItem;
             if (root == null)
                 return;
@@ -138,10 +160,13 @@ public class AssetReferencePropertyGrid : PropertyGrid
             if (edit != null)
             {
                 bool missing = owner.IsMissingReference(owner.SelectedGridItem);
+                string text = missing ? AssetReferenceDisplay.MissingToolTip : "";
+                if (referenceToolTip.GetToolTip(edit) != text)
+                    referenceToolTip.SetToolTip(edit, text);
                 if (missing)
                 {
                     edit.BackColor = AssetReferenceDisplay.MissingBackColor;
-                    edit.ForeColor = Color.White;
+                    edit.ForeColor = AssetReferenceDisplay.MissingForeColor;
                 }
                 else if (edit.BackColor == AssetReferenceDisplay.MissingBackColor)
                 {
@@ -163,6 +188,7 @@ public class AssetReferencePropertyGrid : PropertyGrid
                 if (valueBounds.IsEmpty || !owner.IsMissingReference(item))
                     continue;
 
+                missingBounds.Add(valueBounds);
                 graphics.FillRectangle(background, valueBounds);
                 valueBounds.X += 2;
                 valueBounds.Width -= 2;
@@ -178,7 +204,7 @@ public class AssetReferencePropertyGrid : PropertyGrid
                 if (owner.RightToLeft == RightToLeft.Yes)
                     format |= TextFormatFlags.RightToLeft | TextFormatFlags.Right;
                 TextRenderer.DrawText(graphics, accessible.GetChild(index).Value, boldFont ?? owner.Font, valueBounds,
-                    Color.White, format);
+                    AssetReferenceDisplay.MissingForeColor, format);
             }
         }
     }

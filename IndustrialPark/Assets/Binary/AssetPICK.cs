@@ -13,6 +13,8 @@ namespace IndustrialPark.Assets
             get => (PickupReference)(uint)PickupHash;
             set => PickupHash = new AssetID((uint)value);
         }
+        
+        [IgnoreReferenceDisplay]
         public AssetID PickupHash { get; set; }
         public AssetByte PickupType { get; set; }
         public AssetByte PickupIndex { get; set; }
