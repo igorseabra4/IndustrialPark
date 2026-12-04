@@ -54,7 +54,7 @@ public class ArchiveEditorManager
     {
         foreach (ArchiveEditor ae in ArchiveEditors)
             if (ae.archive != null)
-                ae.SetSelectedAssets(assetIDs.Select(ae.archive.GetAsset), clearIfEmpty);
+                ae.SetSelectedAssets(assetIDs.Where(ae.archive.ContainsAsset).Select(ae.archive.GetAsset), clearIfEmpty);
     }
 
     public void SetSelectedAssets(List<Asset> assets, bool clearIfEmpty = true)
