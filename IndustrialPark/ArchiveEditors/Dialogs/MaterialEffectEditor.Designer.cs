@@ -36,10 +36,10 @@
             groupBox4 = new System.Windows.Forms.GroupBox();
             groupBox2 = new System.Windows.Forms.GroupBox();
             panelColor = new System.Windows.Forms.Panel();
-            propertyGridTextureInfo = new System.Windows.Forms.PropertyGrid();
+            propertyGridTextureInfo = new AssetReferencePropertyGrid();
             groupBox3 = new System.Windows.Forms.GroupBox();
             comboBoxMatEffects = new System.Windows.Forms.ComboBox();
-            propertyGridMatEffects = new System.Windows.Forms.PropertyGrid();
+            propertyGridMatEffects = new AssetReferencePropertyGrid();
             buttonAddTexture = new System.Windows.Forms.Button();
             buttonSelectSimilar = new System.Windows.Forms.Button();
             groupBox1.SuspendLayout();

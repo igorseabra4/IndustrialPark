@@ -1206,6 +1206,7 @@ public partial class ArchiveEditor : Form
         TransactionEnd += () => Program.UndoBuffer.EndTransaction(this);
 
         archive.Subscriber.SetupUndoBuffer(this, Program.UndoBuffer);
+        Program.ArchiveManager.NotifyAssetReferencesChanged();
     }
 
     internal void NotifyArchiveStateChanged(ArchiveRefreshKind refreshKind = ArchiveRefreshKind.Menus, uint? assetID = null, bool? added = null)
@@ -1219,6 +1220,8 @@ public partial class ArchiveEditor : Form
         }
 
         ArchiveStateChanged?.Invoke(refreshKind);
+        if (refreshKind.HasFlag(ArchiveRefreshKind.AssetMutations))
+            Program.ArchiveManager.NotifyAssetReferencesChanged();
     }
 
     private void HandleArchiveStateChanged(ArchiveRefreshKind refreshKind)
@@ -1489,6 +1492,7 @@ public partial class ArchiveEditor : Form
 
         archive.Dispose();
         archive = null;
+        Program.ArchiveManager.NotifyAssetReferencesChanged();
         progressBar?.Close();
     }
 

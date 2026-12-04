@@ -28,7 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
-            propertyGridAsset = new System.Windows.Forms.PropertyGrid();
+            propertyGridAsset = new AssetReferencePropertyGrid();
             tableLayoutPanel1 = new System.Windows.Forms.TableLayoutPanel();
             buttonHelp = new System.Windows.Forms.Button();
             buttonExport = new System.Windows.Forms.Button();

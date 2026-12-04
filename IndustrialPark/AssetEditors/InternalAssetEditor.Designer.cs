@@ -28,7 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
-            propertyGridAsset = new System.Windows.Forms.PropertyGrid();
+            propertyGridAsset = new AssetReferencePropertyGrid();
             tableLayoutPanel1 = new System.Windows.Forms.TableLayoutPanel();
             menuStrip1 = new System.Windows.Forms.MenuStrip();
             assetToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();

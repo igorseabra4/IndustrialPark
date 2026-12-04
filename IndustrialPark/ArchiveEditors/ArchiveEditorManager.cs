@@ -12,6 +12,9 @@ namespace IndustrialPark.ArchiveEditors;
 public class ArchiveEditorManager
 {
     public readonly List<ArchiveEditor> ArchiveEditors;
+    public event Action AssetReferencesChanged;
+
+    internal void NotifyAssetReferencesChanged() => AssetReferencesChanged?.Invoke();
 
     public ArchiveEditorManager()
     {

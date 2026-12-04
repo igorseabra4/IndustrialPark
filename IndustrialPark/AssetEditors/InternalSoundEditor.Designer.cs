@@ -35,7 +35,7 @@
             this.buttonImportRaw = new System.Windows.Forms.Button();
             this.checkBoxSendToSNDI = new System.Windows.Forms.CheckBox();
             this.buttonPlay = new System.Windows.Forms.Button();
-            this.propertyGridSoundData = new System.Windows.Forms.PropertyGrid();
+            this.propertyGridSoundData = new AssetReferencePropertyGrid();
             this.buttonImportSound = new System.Windows.Forms.Button();
             this.buttonGenerateJawData = new System.Windows.Forms.Button();
             this.groupBoxImport = new System.Windows.Forms.GroupBox();

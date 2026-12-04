@@ -93,6 +93,8 @@ namespace IndustrialPark.ArchiveEditors
 
             foreach (var assetEvent in events)
                 listBoxLinks.Items.Add(assetEvent);
+
+            Activated += (_, _) => UpdateReferenceColors();
         }
 
         public static Link[] GetLinks(Game game, Link[] links, LinkType linkType, uint thisAssetID)
@@ -119,6 +121,36 @@ namespace IndustrialPark.ArchiveEditors
         private readonly Color bgColor;
         private bool ProgramIsChangingStuff = false;
         private bool ListBoxShouldUpdate = true;
+
+        private void UpdateReferenceColors()
+        {
+            if (listBoxLinks.SelectedItems.Count == 0)
+                return;
+            UpdateReferenceColor(textBoxTargetAsset);
+            UpdateReferenceColor(textBoxArgumentAsset);
+            if (LinkListEditor.LinkType == LinkType.Normal)
+                UpdateReferenceColor(textBoxSourceCheckOrFlags);
+            if (checkBoxHex.Checked)
+            {
+                UpdateReferenceColor(textBox1);
+                UpdateReferenceColor(textBox2);
+                UpdateReferenceColor(textBox3);
+                UpdateReferenceColor(textBox4);
+            }
+        }
+
+        private void UpdateReferenceColor(TextBox textBox)
+        {
+            try
+            {
+                bool missing = AssetReferenceDisplay.IsMissing(GetAssetID(textBox.Text));
+                textBox.BackColor = missing ? AssetReferenceDisplay.MissingBackColor : bgColor;
+            }
+            catch (Exception ex) when (ex is FormatException or OverflowException)
+            {
+                textBox.BackColor = AssetReferenceDisplay.MissingBackColor;
+            }
+        }
 
         private string GetAssetName(AssetID assetID) => HexUIntTypeConverter.StringFromAssetID(assetID);
 
@@ -230,6 +262,7 @@ namespace IndustrialPark.ArchiveEditors
                     checkBoxHex_CheckedChanged(null, null);
 
                     ProgramIsChangingStuff = false;
+                    UpdateReferenceColors();
                 }
                 else if (listBoxLinks.SelectedItems.Count == 0)
                 {
@@ -317,6 +350,7 @@ namespace IndustrialPark.ArchiveEditors
                     foreach (int i in listBoxLinks.SelectedIndices)
                         ((Link)listBoxLinks.Items[i]).TargetAsset = GetAssetID(textBoxTargetAsset.Text);
                     SetListBoxUpdate();
+                    UpdateReferenceColor(textBoxTargetAsset);
                 }
                 catch
                 {
@@ -335,6 +369,7 @@ namespace IndustrialPark.ArchiveEditors
                 {
                     foreach (int i in listBoxLinks.SelectedIndices)
                         ((Link)listBoxLinks.Items[i]).ArgumentAsset = GetAssetID(textBoxArgumentAsset.Text);
+                    UpdateReferenceColor(textBoxArgumentAsset);
                 }
                 catch
                 {
@@ -355,8 +390,11 @@ namespace IndustrialPark.ArchiveEditors
                         foreach (int i in listBoxLinks.SelectedIndices)
                             ((Link)listBoxLinks.Items[i]).Flags = Convert.ToInt32(textBoxSourceCheckOrFlags.Text);
                     else if (LinkListEditor.LinkType == LinkType.Normal)
+                    {
                         foreach (int i in listBoxLinks.SelectedIndices)
                             ((Link)listBoxLinks.Items[i]).SourceCheckAsset = GetAssetID(textBoxSourceCheckOrFlags.Text);
+                        UpdateReferenceColor(textBoxSourceCheckOrFlags);
+                    }
                 }
                 catch
                 {
@@ -411,6 +449,7 @@ namespace IndustrialPark.ArchiveEditors
                 ProgramIsChangingStuff = true;
                 textBoxTargetAsset.Text = GetAssetName(((Link)listBoxLinks.Items[listBoxLinks.SelectedIndex]).TargetAsset);
                 ProgramIsChangingStuff = false;
+                UpdateReferenceColor(textBoxTargetAsset);
             }
         }
 
@@ -421,16 +460,18 @@ namespace IndustrialPark.ArchiveEditors
                 ProgramIsChangingStuff = true;
                 textBoxArgumentAsset.Text = GetAssetName(((Link)listBoxLinks.Items[listBoxLinks.SelectedIndex]).ArgumentAsset);
                 ProgramIsChangingStuff = false;
+                UpdateReferenceColor(textBoxArgumentAsset);
             }
         }
 
         private void textBoxSourceCheck_Leave(object sender, EventArgs e)
         {
-            if (listBoxLinks.SelectedItems.Count == 1)
+            if (listBoxLinks.SelectedItems.Count == 1 && LinkListEditor.LinkType == LinkType.Normal)
             {
                 ProgramIsChangingStuff = true;
                 textBoxSourceCheckOrFlags.Text = GetAssetName(((Link)listBoxLinks.Items[listBoxLinks.SelectedIndex]).SourceCheckAsset);
                 ProgramIsChangingStuff = false;
+                UpdateReferenceColor(textBoxSourceCheckOrFlags);
             }
         }
 
@@ -455,6 +496,7 @@ namespace IndustrialPark.ArchiveEditors
             }
 
             ProgramIsChangingStuff = false;
+            UpdateReferenceColors();
         }
 
         private void textBox1_TextChanged(object sender, EventArgs e)
@@ -472,6 +514,8 @@ namespace IndustrialPark.ArchiveEditors
                             ((Link)listBoxLinks.Items[i]).FloatParameter1 = float.Parse(textBox1.Text);
 
                     SetListBoxUpdate();
+                    if (checkBoxHex.Checked)
+                        UpdateReferenceColor(textBox1);
                 }
                 catch
                 {
@@ -495,6 +539,8 @@ namespace IndustrialPark.ArchiveEditors
                             ((Link)listBoxLinks.Items[i]).FloatParameter2 = float.Parse(textBox2.Text);
 
                     SetListBoxUpdate();
+                    if (checkBoxHex.Checked)
+                        UpdateReferenceColor(textBox2);
                 }
                 catch
                 {
@@ -518,6 +564,8 @@ namespace IndustrialPark.ArchiveEditors
                             ((Link)listBoxLinks.Items[i]).FloatParameter3 = float.Parse(textBox3.Text);
 
                     SetListBoxUpdate();
+                    if (checkBoxHex.Checked)
+                        UpdateReferenceColor(textBox3);
                 }
                 catch
                 {
@@ -541,6 +589,8 @@ namespace IndustrialPark.ArchiveEditors
                             ((Link)listBoxLinks.Items[i]).FloatParameter4 = float.Parse(textBox4.Text);
 
                     SetListBoxUpdate();
+                    if (checkBoxHex.Checked)
+                        UpdateReferenceColor(textBox4);
                 }
                 catch
                 {

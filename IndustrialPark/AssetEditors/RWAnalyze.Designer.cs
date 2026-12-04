@@ -29,7 +29,7 @@
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(RWAnalyze));
-            this.propertyGridData = new System.Windows.Forms.PropertyGrid();
+            this.propertyGridData = new AssetReferencePropertyGrid();
             this.SuspendLayout();
             // 
             // propertyGridData

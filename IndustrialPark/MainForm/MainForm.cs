@@ -1330,6 +1330,7 @@ namespace IndustrialPark
         {
             var ae = new ArchiveEditor(filePath, scoobyPlatform);
             ArchiveEditors.Add(ae);
+            Program.ArchiveManager.NotifyAssetReferencesChanged();
             gizmoManager.RefreshSelectedAssets();
 
             ToolStripMenuItem tempMenuItem = new ToolStripMenuItem(Path.GetFileName(ae.GetCurrentFilePath()));

@@ -39,7 +39,7 @@
             buttonOK = new System.Windows.Forms.Button();
             buttonCancel = new System.Windows.Forms.Button();
             toolTip1 = new System.Windows.Forms.ToolTip(components);
-            propertyGridItem = new System.Windows.Forms.PropertyGrid();
+            propertyGridItem = new AssetReferencePropertyGrid();
             textBoxSearch = new System.Windows.Forms.TextBox();
             SuspendLayout();
             //
