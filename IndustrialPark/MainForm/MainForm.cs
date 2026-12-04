@@ -45,6 +45,21 @@ namespace IndustrialPark
             SetUiAssetsVisibility(false);
 
             templateButtons = AssetFactoryService.PopulateTemplateMenusAt(contextTemplatesToolStripMenuItem, TemplateToolStripItemClick, true);
+            foreach (TemplateNameCase templateCase in Enum.GetValues<TemplateNameCase>())
+            {
+                string label = templateCase switch
+                {
+                    TemplateNameCase.ScreamingSnake => "SCREAMING_SNAKE_01 (default)",
+                    TemplateNameCase.Snake => "snake_case_01",
+                    TemplateNameCase.Camel => "camelCase01",
+                    TemplateNameCase.Pascal => "PascalCase01",
+                    TemplateNameCase.TitleSnake => "Title_Snake_01",
+                    _ => throw new ArgumentOutOfRangeException(nameof(templateCase)),
+                };
+                var item = new ToolStripMenuItem(label) { Tag = templateCase };
+                item.Click += templateCaseToolStripMenuItem_Click;
+                templateCaseToolStripMenuItem.DropDownItems.Add(item);
+            }
 
             Program.Renderer = new SharpRenderer(renderPanel);
 
@@ -377,6 +392,11 @@ namespace IndustrialPark
             if (!Program.UserTemplateManager.Visible)
                 Program.UserTemplateManager.Show(this);
             Program.UserTemplateManager.Activate();
+        }
+
+        private void templateCaseToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            SetTemplateCase((TemplateNameCase)((ToolStripMenuItem)sender).Tag);
         }
 
         public void checkForUpdatesDailyToolStripMenuItem_Click(object sender, EventArgs e)
@@ -1021,6 +1041,7 @@ namespace IndustrialPark
 
             templatesPersistentShiniesToolStripMenuItem.Checked = settings.persistentShinies;
             AssetPKUP.persistentShinies = settings.persistentShinies;
+            SetTemplateCase(settings.TemplateCase);
 
             useLegacyAssetIDFormatToolStripMenuItem.Checked = settings.LegacyAssetIDFormat;
             HexUIntTypeConverter.Legacy = settings.LegacyAssetIDFormat;
@@ -1128,6 +1149,7 @@ namespace IndustrialPark
             showToolbar = showToolbarToolStripMenuItem.Checked,
             toolbarAssetTypes = toolbarAssetTypes.Select(t => t.ToString()).ToArray(),
             persistentShinies = AssetPKUP.persistentShinies,
+            TemplateCase = AssetFactory.TemplateCase,
             LegacyAssetIDFormat = HexUIntTypeConverter.Legacy,
             LegacyAssetTypeFormat = AssetTypeContainer.LegacyAssetNameFormat,
             pcsx2Path = BuildISO.PCSX2Path,
@@ -1702,6 +1724,13 @@ namespace IndustrialPark
                 if (toolStripComboBoxUserTemplate.Size.Width < 8 * Path.GetFileName(s).Length)
                     toolStripComboBoxUserTemplate.Size = new System.Drawing.Size(8 * Path.GetFileName(s).Length, toolStripComboBoxUserTemplate.Size.Height);
             }
+        }
+
+        private void SetTemplateCase(TemplateNameCase templateCase)
+        {
+            AssetFactory.TemplateCase = templateCase;
+            foreach (ToolStripMenuItem item in templateCaseToolStripMenuItem.DropDownItems)
+                item.Checked = (TemplateNameCase)item.Tag == templateCase;
         }
 
         private void SetGizmoMode(GizmoMode mode)

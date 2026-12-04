@@ -76,6 +76,7 @@ namespace IndustrialPark
             templatesToolStripMenuItem = new ToolStripMenuItem();
             templatesPersistentShiniesToolStripMenuItem = new ToolStripMenuItem();
             templatesChainPointMVPTsToolStripMenuItem = new ToolStripMenuItem();
+            templateCaseToolStripMenuItem = new ToolStripMenuItem();
             manageUserTemplatesToolStripMenuItem = new ToolStripMenuItem();
             toolStripSeparator1 = new ToolStripSeparator();
             checkForUpdatesDailyToolStripMenuItem = new ToolStripMenuItem();
@@ -548,7 +549,7 @@ namespace IndustrialPark
             // 
             // templatesToolStripMenuItem
             // 
-            templatesToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { templatesPersistentShiniesToolStripMenuItem, templatesChainPointMVPTsToolStripMenuItem, manageUserTemplatesToolStripMenuItem });
+            templatesToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { templatesPersistentShiniesToolStripMenuItem, templatesChainPointMVPTsToolStripMenuItem, templateCaseToolStripMenuItem, manageUserTemplatesToolStripMenuItem });
             templatesToolStripMenuItem.Name = "templatesToolStripMenuItem";
             templatesToolStripMenuItem.Size = new System.Drawing.Size(222, 22);
             templatesToolStripMenuItem.Text = "Templates";
@@ -570,6 +571,13 @@ namespace IndustrialPark
             templatesChainPointMVPTsToolStripMenuItem.Text = "Chain Point &MovePoints";
             templatesChainPointMVPTsToolStripMenuItem.ToolTipText = "If enabled, when placing Point Move Point templates, each newly placed template will be\r\nadded to the previous template's Next Move Points, starting with the second template.";
             templatesChainPointMVPTsToolStripMenuItem.Click += templatesChainPointMVPTsToolStripMenuItem_Click;
+            //
+            // templateCaseToolStripMenuItem
+            //
+            templateCaseToolStripMenuItem.Name = "templateCaseToolStripMenuItem";
+            templateCaseToolStripMenuItem.Size = new System.Drawing.Size(209, 22);
+            templateCaseToolStripMenuItem.Text = "Template &Case";
+            templateCaseToolStripMenuItem.ToolTipText = "Choose the case for automatically generated template names. Explicit asset names are unchanged.";
             // 
             // manageUserTemplatesToolStripMenuItem
             // 
@@ -1740,6 +1748,7 @@ namespace IndustrialPark
         private System.Windows.Forms.ToolStripMenuItem downloadVgmstreamToolStripMenuItem;
         private ToolStripMenuItem stopSoundToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem templatesChainPointMVPTsToolStripMenuItem;
+        private ToolStripMenuItem templateCaseToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem exportSceneToolStripMenuItem;
         private ToolStripMenuItem discordRichPresenceToolStripMenuItem;
         private ToolStripSeparator toolStripSeparator2;

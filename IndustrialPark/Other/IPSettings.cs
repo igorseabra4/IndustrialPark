@@ -1,4 +1,5 @@
-﻿using System;
+﻿using IndustrialPark.Archives;
+using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
 using static IndustrialPark.MainForm;
@@ -31,6 +32,7 @@ namespace IndustrialPark
         public bool showToolbar = true;
         public string[] toolbarAssetTypes = null; // AssetType names; null uses the default set
         public bool persistentShinies = true;
+        public TemplateNameCase TemplateCase = TemplateNameCase.ScreamingSnake;
         public bool LegacyAssetIDFormat = false;
         public bool LegacyAssetTypeFormat = false;
         public bool AlwaysListAllAssets = true;
