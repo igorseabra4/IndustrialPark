@@ -2,7 +2,7 @@
 
 namespace IndustrialPark
 {
-    public partial class ScrollableMessageBox : Form
+    public partial class ScrollableMessageBox : OwnerFocusForm
     {
         public ScrollableMessageBox(string title, string text, bool preventClosing = false)
         {

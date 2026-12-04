@@ -6,7 +6,7 @@ using System.Windows.Forms;
 
 namespace IndustrialPark
 {
-    public partial class ViewConfig : Form
+    public partial class ViewConfig : OwnerFocusForm
     {
         public static bool ProgramIsUpdatingValues { get; set; } = true;
         private static bool _invalidCameraValues { get; set; } = false;

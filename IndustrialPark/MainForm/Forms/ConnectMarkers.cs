@@ -7,7 +7,7 @@ using System.Windows.Forms;
 
 namespace IndustrialPark
 {
-    public partial class ConnectMarkers : Form
+    public partial class ConnectMarkers : OwnerFocusForm
     {
         private AssetMRKR ConnectingMarkerA;
         private AssetMRKR ConnectingMarkerB;

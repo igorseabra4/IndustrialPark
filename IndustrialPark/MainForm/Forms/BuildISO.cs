@@ -11,7 +11,7 @@ using Ps2IsoTools.UDF;
 
 namespace IndustrialPark
 {
-    public partial class BuildISO : Form
+    public partial class BuildISO : OwnerFocusForm
     {
         public static string PCSX2Path;
         public static string[] recentGameDirPaths;

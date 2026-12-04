@@ -16,7 +16,7 @@ using System.Windows.Forms;
 
 namespace IndustrialPark.ArchiveEditors;
 
-public partial class ArchiveEditor : Form
+public partial class ArchiveEditor : OwnerFocusForm
 {
     public static bool? CreateBackupWhenSaving = null;
 

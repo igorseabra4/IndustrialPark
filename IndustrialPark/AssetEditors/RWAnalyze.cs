@@ -3,7 +3,7 @@ using System.Windows.Forms;
 
 namespace IndustrialPark.ArchiveEditors
 {
-    public partial class RWAnalyze : Form
+    public partial class RWAnalyze : OwnerFocusForm
     {
         private RWSection[] data;
 

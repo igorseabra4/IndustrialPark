@@ -6,7 +6,7 @@ using System.Windows.Forms;
 
 namespace IndustrialPark
 {
-    public partial class ViewControls : Form
+    public partial class ViewControls : OwnerFocusForm
     {
         public class ShortcutInfo
         {

@@ -8,7 +8,7 @@ using System.Windows.Forms;
 
 namespace IndustrialPark.SaveFile
 {
-    public partial class HansMainForm : Form
+    public partial class HansMainForm : OwnerFocusForm
     {
         public HansMainForm()
         {

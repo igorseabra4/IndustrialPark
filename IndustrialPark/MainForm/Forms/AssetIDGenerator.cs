@@ -3,7 +3,7 @@ using System.Windows.Forms;
 
 namespace IndustrialPark
 {
-    public partial class AssetIDGenerator : Form
+    public partial class AssetIDGenerator : OwnerFocusForm
     {
         public AssetIDGenerator()
         {

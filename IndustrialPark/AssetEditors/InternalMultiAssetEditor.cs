@@ -4,7 +4,7 @@ using System.Windows.Forms;
 
 namespace IndustrialPark.ArchiveEditors;
 
-public partial class InternalMultiAssetEditor : Form
+public partial class InternalMultiAssetEditor : OwnerFocusForm
 {
     public InternalMultiAssetEditor(Asset[] assets)
     {

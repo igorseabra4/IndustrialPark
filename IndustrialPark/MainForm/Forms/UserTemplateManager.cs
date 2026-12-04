@@ -7,7 +7,7 @@ using System.Windows.Forms;
 
 namespace IndustrialPark
 {
-    public partial class UserTemplateManager : Form
+    public partial class UserTemplateManager : OwnerFocusForm
     {
         public static string UserTemplatesFolder => Path.Combine(MainForm.PathToUserFolder, "UserTemplates");
 

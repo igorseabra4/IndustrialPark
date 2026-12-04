@@ -10,7 +10,7 @@ using System.Windows.Forms;
 
 namespace IndustrialPark.Scripting;
 
-public sealed class ScriptEditorForm : Form
+public sealed class ScriptEditorForm : OwnerFocusForm
 {
     private readonly RichTextBox scriptEditor;
     private readonly RichTextBox output;

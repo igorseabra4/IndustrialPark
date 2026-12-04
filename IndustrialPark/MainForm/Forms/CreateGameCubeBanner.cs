@@ -6,7 +6,7 @@ using System.Windows.Forms;
 
 namespace IndustrialPark
 {
-    public partial class CreateGameCubeBanner : Form
+    public partial class CreateGameCubeBanner : OwnerFocusForm
     {
         public CreateGameCubeBanner()
         {

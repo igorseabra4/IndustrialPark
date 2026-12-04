@@ -5,7 +5,7 @@ using System.Windows.Forms;
 
 namespace IndustrialPark
 {
-    public partial class AboutBox : Form
+    public partial class AboutBox : OwnerFocusForm
     {
         private static Color DarkModeLinkColor => Color.FromArgb(100, 180, 255);
 

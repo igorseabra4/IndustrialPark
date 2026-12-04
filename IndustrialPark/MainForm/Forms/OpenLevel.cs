@@ -8,7 +8,7 @@ using System.Windows.Forms;
 
 namespace IndustrialPark
 {
-    public partial class OpenLevel : Form
+    public partial class OpenLevel : OwnerFocusForm
     {
         public OpenLevel()
         {

@@ -8,7 +8,7 @@ using static HipHopFile.Functions;
 
 namespace IndustrialPark.ArchiveEditors;
 
-public abstract class InternalEditor : Form
+public abstract class InternalEditor : OwnerFocusForm
 {
     public static bool EnableAssetToolButtons = false;
 
