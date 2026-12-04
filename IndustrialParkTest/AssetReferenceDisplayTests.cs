@@ -176,7 +176,7 @@ public class AssetReferenceDisplayTests
     [InlineData(false, true)]
     [InlineData(true, false)]
     [InlineData(true, true)]
-    public void ModelRequiredStateUsesTheActualPropertyDeclaration(bool trigger, bool dynamicDescriptor)
+    public void ModelReferenceDisplayRespectsRequiredAndIgnoredProperties(bool trigger, bool dynamicDescriptor)
     {
         RunOnSta(() =>
         {
@@ -203,8 +203,39 @@ public class AssetReferenceDisplayTests
 
             asset.Model = "missing_model";
             grid.Refresh();
-            Assert.Equal(Color.Yellow.ToArgb(), ValueBackground(grid, nameof(EntityAsset.Model)).ToArgb());
-            AssertGridToolTip(grid, nameof(EntityAsset.Model), "Asset not found in open archives.", movePointer: false);
+            expected = trigger ? grid.ViewBackColor : Color.Yellow;
+            Assert.Equal(expected.ToArgb(), ValueBackground(grid, nameof(EntityAsset.Model)).ToArgb());
+            Assert.Equal(expected, view.Controls.OfType<TextBox>().Single().BackColor);
+            AssertGridToolTip(grid, nameof(EntityAsset.Model),
+                trigger ? "" : "Asset not found in open archives.", movePointer: false);
+        });
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void OverriddenReferencesDoNotInheritRequiredAttribute(bool dynamicDescriptor)
+    {
+        RunOnSta(() =>
+        {
+            var properties = new OptionalReferenceOverride();
+            using var form = new TestForm();
+            using var grid = new AssetReferencePropertyGrid { Dock = DockStyle.Fill, PropertySort = PropertySort.NoSort };
+            form.Controls.Add(grid);
+            grid.SelectedObject = dynamicDescriptor ? DynamicTypeDescriptor.Create(properties) : properties;
+            form.Show();
+            Application.DoEvents();
+
+            Assert.Equal(grid.ViewBackColor.ToArgb(),
+                ValueBackground(grid, nameof(OptionalReferenceOverride.Reference)).ToArgb());
+            Assert.Equal(Color.Red.ToArgb(),
+                ValueBackground(grid, nameof(OptionalReferenceOverride.InheritedRequired)).ToArgb());
+
+            properties.Reference = "missing_reference";
+            grid.Refresh();
+            Assert.Equal(Color.Yellow.ToArgb(),
+                ValueBackground(grid, nameof(OptionalReferenceOverride.Reference)).ToArgb());
+            AssertGridToolTip(grid, nameof(OptionalReferenceOverride.Reference), "Asset not found in open archives.");
         });
     }
 
@@ -565,6 +596,19 @@ public class AssetReferenceDisplayTests
         public AssetID NestedAsset { get; set; } = "missing_nested_reference";
         [ValidReferenceRequired]
         public AssetID RequiredNested { get; set; }
+    }
+
+    public class RequiredReferenceBase
+    {
+        [ValidReferenceRequired]
+        public virtual AssetID Reference { get; set; }
+        [ValidReferenceRequired]
+        public AssetID InheritedRequired { get; set; }
+    }
+
+    public sealed class OptionalReferenceOverride : RequiredReferenceBase
+    {
+        public override AssetID Reference { get; set; }
     }
 
     public sealed class RequiredReferenceProperties
