@@ -130,7 +130,14 @@ public class ArchiveEditorManager
 
     public void DropSelectedAssets()
     {
-        AssetTransformer.DropAssets(Program.Renderer, [.. ArchiveEditors.SelectMany(ae => ae.SelectedAssets.OfType<IClickableAsset>())]);
+        try
+        {
+            AssetTransformer.DropAssets(Program.Renderer, [.. ArchiveEditors.SelectMany(ae => ae.SelectedAssets.OfType<IClickableAsset>())]);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("An error occurred while dropping the selected assets: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
     }
 
     private HashSet<Asset> latestHiddenAssets;

@@ -98,8 +98,8 @@ public static class AssetTransformer
     public static void DropAssets(SharpRenderer renderer, List<IClickableAsset> assets)
     {
         var beganTransaction = new HashSet<ArchiveEditor>();
-        
-        foreach (var asset in assets.OrderBy(a => a.PositionY))
+
+        foreach (var asset in assets.OrderBy(a => (float)a.PositionY))
         {
             if (asset is AssetTRIG || asset is AssetVOLU)
                 continue;
