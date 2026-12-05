@@ -574,7 +574,7 @@ namespace IndustrialPark
             templateCaseToolStripMenuItem.Name = "templateCaseToolStripMenuItem";
             templateCaseToolStripMenuItem.Size = new System.Drawing.Size(209, 22);
             templateCaseToolStripMenuItem.Text = "Template &Case";
-            templateCaseToolStripMenuItem.ToolTipText = "Choose the case for automatically generated template names. Explicit asset names are unchanged.";
+            templateCaseToolStripMenuItem.ToolTipText = "Choose the case for automatically generated template names.";
             // 
             // manageUserTemplatesToolStripMenuItem
             // 
