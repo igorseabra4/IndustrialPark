@@ -245,7 +245,6 @@ namespace IndustrialPark
             archiveEditorToolStripMenuItem.Name = "archiveEditorToolStripMenuItem";
             archiveEditorToolStripMenuItem.Size = new System.Drawing.Size(93, 19);
             archiveEditorToolStripMenuItem.Text = "&Archive Editor";
-            archiveEditorToolStripMenuItem.DropDownOpened += MenuStrip_DropDownOpened;
             // 
             // newEditorToolStripMenuItem
             // 
@@ -288,7 +287,6 @@ namespace IndustrialPark
             projectToolStripMenuItem.Name = "projectToolStripMenuItem";
             projectToolStripMenuItem.Size = new System.Drawing.Size(56, 19);
             projectToolStripMenuItem.Text = "&Project";
-            projectToolStripMenuItem.DropDownOpened += MenuStrip_DropDownOpened;
             // 
             // projectNewToolStripMenuItem
             // 
@@ -357,7 +355,6 @@ namespace IndustrialPark
             optionsToolStripMenuItem.Name = "optionsToolStripMenuItem";
             optionsToolStripMenuItem.Size = new System.Drawing.Size(61, 19);
             optionsToolStripMenuItem.Text = "&Options";
-            optionsToolStripMenuItem.DropDownOpened += MenuStrip_DropDownOpened;
             // 
             // viewControlsToolStripMenuItem
             // 
@@ -651,7 +648,6 @@ namespace IndustrialPark
             displayToolStripMenuItem.Name = "displayToolStripMenuItem";
             displayToolStripMenuItem.Size = new System.Drawing.Size(57, 19);
             displayToolStripMenuItem.Text = "&Display";
-            displayToolStripMenuItem.DropDownOpened += MenuStrip_DropDownOpened;
             // 
             // assetTypesToolStripMenuItem
             // 
@@ -988,7 +984,6 @@ namespace IndustrialPark
             toolsToolStripMenuItem.Name = "toolsToolStripMenuItem";
             toolsToolStripMenuItem.Size = new System.Drawing.Size(47, 19);
             toolsToolStripMenuItem.Text = "&Tools";
-            toolsToolStripMenuItem.DropDownOpened += MenuStrip_DropDownOpened;
             // 
             // saveAllOpenHIPsToolStripMenuItem
             // 
@@ -1099,7 +1094,6 @@ namespace IndustrialPark
             helpToolStripMenuItem.Name = "helpToolStripMenuItem";
             helpToolStripMenuItem.Size = new System.Drawing.Size(49, 19);
             helpToolStripMenuItem.Text = "&Other";
-            helpToolStripMenuItem.DropDownOpened += MenuStrip_DropDownOpened;
             // 
             // aboutToolStripMenuItem
             // 

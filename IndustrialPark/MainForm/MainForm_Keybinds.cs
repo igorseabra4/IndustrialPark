@@ -139,8 +139,7 @@ public partial class MainForm
 
         if (gizmoManager.IsMovingGizmo)
         {
-            var gridKey = UserKeyBindings.FirstOrDefault(x => x.Action == KeyboardAction.SnapToGrid).Binding.Key;
-            var grid = PressedKeys.Contains(gridKey);
+            var grid = UserKeyBindings.Any(x => x.Action == KeyboardAction.SnapToGrid && PressedKeys.Contains(x.Binding.Key));
 
             gizmoManager.MouseMoveGizmos(renderer.viewProjection, e.X - oldMousePosition.X, e.Y - oldMousePosition.Y, grid);
         }
@@ -404,7 +403,7 @@ public partial class MainForm
             return;
         }
 
-        UserKeyBindings.RemoveWhere(x => x.Action == editorAction || (x.Binding.Key == binding.Key && x.Binding.Modifiers == binding.Modifiers));
+        UserKeyBindings.RemoveWhere(x => x.Action == editorAction || (x.Binding.Key == binding.Key && x.Binding.Modifiers == bindingModifiers));
         UserKeyBindings.Add((editorAction, new KeyBinding(binding.Key, bindingModifiers)));
     }
 

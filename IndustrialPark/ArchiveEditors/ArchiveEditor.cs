@@ -2053,6 +2053,8 @@ public partial class ArchiveEditor : OwnerFocusForm
                     AHDR = AssetHeader.GetAsset(archive.Game, archive.Platform, AHDR);
                 else if (dr == DialogResult.Cancel)
                     return null;
+                if (AHDR == null)
+                    return null;
             }
 
             BeginTransaction();
