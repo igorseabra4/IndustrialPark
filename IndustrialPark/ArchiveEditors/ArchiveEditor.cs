@@ -1326,6 +1326,8 @@ public partial class ArchiveEditor : OwnerFocusForm
     public void SubscribeToSelectedAssetsCollectionChanged(Action action) =>
         selectionManager.SelectedAssets.CollectionChanged += (_, _) => action();
 
+    private static readonly HashSet<ErrorReason> errorsToIgnore = [ErrorReason.NoError, ErrorReason.NoData, ErrorReason.SkipBuildTesting];
+
     /// <summary>
     /// Opens a HIP file from the specified path.
     /// </summary>
@@ -1358,7 +1360,7 @@ public partial class ArchiveEditor : OwnerFocusForm
 
             archive = new Archive(hipFile, fileName, true, out List<AssetError> errors, progressBar);
 
-            errors = errors.Where(e => e.reason != ErrorReason.NoError).ToList();
+            errors = errors.Where(e => !errorsToIgnore.Contains(e.reason)).ToList();
 
             if (errors.Count != 0)
                 Program.Logger?.Log(this,
