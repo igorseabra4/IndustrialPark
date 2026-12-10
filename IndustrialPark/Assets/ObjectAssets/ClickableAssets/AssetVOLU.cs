@@ -1,6 +1,7 @@
 ﻿using HipHopFile;
 using IndustrialPark.Archives;
 using SharpDX;
+using System;
 using System.ComponentModel;
 
 namespace IndustrialPark.Assets
@@ -47,6 +48,13 @@ namespace IndustrialPark.Assets
 
         [Category(categoryName)]
         public VolumeSpecific_Generic VolumeShape { get; set; }
+
+        [Category(categoryName)]
+        public byte[] QuickCullData { get; set; } = new byte[32];
+        [Category(categoryName)]
+        public uint BoundMatrix { get; set; }
+        private byte[] shapePadding = new byte[3];
+        private byte[] boundPadding = new byte[0];
 
         [Category(categoryName)]
         public int UnknownInt34 { get; set; }
@@ -97,21 +105,30 @@ namespace IndustrialPark.Assets
         public AssetVOLU(Section_AHDR AHDR, EndianBinaryReader reader) : base(AHDR, reader)
         {
             Flags.FlagValueInt = reader.ReadUInt32();
+            if (game >= Game.ROTU)
+                QuickCullData = reader.ReadBytes(32);
             _shape = (VolumeType)reader.ReadByte();
-            reader.ReadByte();
-            reader.ReadByte();
-            reader.ReadByte();
+            shapePadding = reader.ReadBytes(3);
+            long shapeStart = reader.BaseStream.Position;
             VolumeShape = _shape switch
             {
                 VolumeType.Sphere => new VolumeSphere(reader),
                 VolumeType.Cylinder_DoesntWork => new VolumeCylinder(reader),
                 _ => new VolumeBox(reader),
             };
-            reader.BaseStream.Position = 0x34;
-            UnknownInt34 = reader.ReadInt32();
-            UnknownInt38 = reader.ReadInt32();
-            UnknownInt3C = reader.ReadInt32();
-            UnknownInt40 = reader.ReadInt32();
+            if (game >= Game.ROTU)
+            {
+                boundPadding = reader.ReadBytes(36 - (int)(reader.BaseStream.Position - shapeStart));
+                BoundMatrix = reader.ReadUInt32();
+            }
+            else
+            {
+                reader.BaseStream.Position = shapeStart + 36;
+                UnknownInt34 = reader.ReadInt32();
+                UnknownInt38 = reader.ReadInt32();
+                UnknownInt3C = reader.ReadInt32();
+                UnknownInt40 = reader.ReadInt32();
+            }
             Rotation = reader.ReadSingle();
             PivotX = reader.ReadSingle();
             PivotZ = reader.ReadSingle();
@@ -121,21 +138,70 @@ namespace IndustrialPark.Assets
         {
             base.Serialize(writer);
             writer.Write(Flags.FlagValueInt);
+            if (game >= Game.ROTU)
+            {
+                if (QuickCullData.Length != 32)
+                    throw new InvalidOperationException("Volume quick-cull data must be 32 bytes.");
+                writer.Write(QuickCullData);
+            }
             writer.Write((byte)_shape);
-            writer.Write((byte)0);
-            writer.Write((byte)0);
-            writer.Write((byte)0);
+            writer.Write(shapePadding);
+            long shapeStart = writer.BaseStream.Position;
             VolumeShape.Serialize(writer);
-            while (writer.BaseStream.Length < 0x34)
-                writer.Write((byte)0);
-            writer.Write(UnknownInt34);
-            writer.Write(UnknownInt38);
-            writer.Write(UnknownInt3C);
-            writer.Write(UnknownInt40);
+            if (game >= Game.ROTU)
+            {
+                int paddingLength = 36 - (int)(writer.BaseStream.Position - shapeStart);
+                for (int i = 0; i < paddingLength; i++)
+                    writer.Write(i < boundPadding.Length ? boundPadding[i] : (byte)0);
+                writer.Write(BoundMatrix);
+            }
+            else
+            {
+                while (writer.BaseStream.Position < shapeStart + 36)
+                    writer.Write((byte)0);
+                writer.Write(UnknownInt34);
+                writer.Write(UnknownInt38);
+                writer.Write(UnknownInt3C);
+                writer.Write(UnknownInt40);
+            }
             writer.Write(Rotation);
             writer.Write(PivotX);
             writer.Write(PivotZ);
             SerializeLinks(writer);
+        }
+
+        public override void SetDynamicProperties(DynamicTypeDescriptor dt)
+        {
+            if (game >= Game.ROTU)
+            {
+                dt.RemoveProperty(nameof(UnknownInt34));
+                dt.RemoveProperty(nameof(UnknownInt38));
+                dt.RemoveProperty(nameof(UnknownInt3C));
+                dt.RemoveProperty(nameof(UnknownInt40));
+            }
+            else
+            {
+                dt.RemoveProperty(nameof(QuickCullData));
+                dt.RemoveProperty(nameof(BoundMatrix));
+                if (game == Game.Scooby)
+                {
+                    var fields = new[]
+                    {
+                        (nameof(UnknownInt34), "Bound Matrix Pointer", "Stored pointer to the bound's transformation matrix."),
+                        (nameof(UnknownInt38), "Quick Cull X Mask", "X-axis quick-cull mask. Scooby resets all three masks to all bits set during volume setup."),
+                        (nameof(UnknownInt3C), "Quick Cull Y Mask", "Y-axis quick-cull mask. Scooby resets all three masks to all bits set during volume setup."),
+                        (nameof(UnknownInt40), "Quick Cull Z Mask", "Z-axis quick-cull mask. Scooby resets all three masks to all bits set during volume setup."),
+                    };
+                    foreach (var (name, displayName, description) in fields)
+                    {
+                        var property = dt.Properties[name];
+                        dt.RemoveProperty(name);
+                        dt.AddProperty(TypeDescriptor.CreateProperty(GetType(), property,
+                            new DisplayNameAttribute(displayName), new DescriptionAttribute(description)));
+                    }
+                }
+            }
+            base.SetDynamicProperties(dt);
         }
 
         [Browsable(false)]

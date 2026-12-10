@@ -402,15 +402,18 @@ public static class Assimp_IO
             //else
             //{
             Normals.AddRange(m.Normals.Select(n => new Vertex3(n.X, n.Y, n.Z)).ToList());
-                //textCoords2.AddRange(m.TextureCoordinateChannels[1].Select(t => new Vertex2(t.X, t.Y)).ToList());
+            //textCoords2.AddRange(m.TextureCoordinateChannels[1].Select(t => new Vertex2(t.X, t.Y)).ToList());
 
-                if (m.HasTextureCoords(0))
-                    textCoords.AddRange(m.TextureCoordinateChannels[0].Select(t => new Vertex2(t.X, t.Y)).ToList());
-                else if (texcoords)
-                    for (int i = 0; i < m.VertexCount; i++)
-                        textCoords.Add(new Vertex2(1f, 1f));
+            if (m.HasTextureCoords(0))
+                textCoords.AddRange(m.TextureCoordinateChannels[0].Select(t => new Vertex2(t.X, t.Y)).ToList());
+            else if (texcoords)
+                for (int i = 0; i < m.VertexCount; i++)
+                    textCoords.Add(new Vertex2(1f, 1f));
 
-                if (m.HasVertexColors(0))
+            if (m.HasTextureCoords(1))
+                textCoords2.AddRange(m.TextureCoordinateChannels[1].Select(t => new Vertex2(t.X, t.Y)).ToList());
+
+            if (m.HasVertexColors(0))
                     vertexColors.AddRange(m.VertexColorChannels[0].Select(c => new RenderWareFile.Color(c.X, c.Y, c.Z, c.W)).ToList());
                 else if (vertexcolors)
                     for (int i = 0; i < m.VertexCount; i++)

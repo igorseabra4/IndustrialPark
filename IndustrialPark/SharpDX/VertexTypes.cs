@@ -141,17 +141,23 @@ public struct VertexColoredTexturedNormalized
     public Vector3 Normal;
 
     /// <summary>
+    /// Texture coordinate 2
+    /// </summary>
+    public Vector2 TextureCoordinate2;
+
+    /// <summary>
     /// Constructor
     /// </summary>
     /// <param name="position">Position XYZ</param>
     /// <param name="color">Vertex Color</param>
-    public VertexColoredTexturedNormalized(Vector3 position, Vector2 textureCoordinate, Color color, Vector3 normal)
+    public VertexColoredTexturedNormalized(Vector3 position, Vector2 textureCoordinate, Color color, Vector3 normal, Vector2 textureCoordinate2 = default)
     {
         Position = (Vector4)position;
         Position.W = 1f;
         TextureCoordinate = textureCoordinate;
         Color = color;
         Normal = normal;
+        TextureCoordinate2 = textureCoordinate2;
     }
 }
 

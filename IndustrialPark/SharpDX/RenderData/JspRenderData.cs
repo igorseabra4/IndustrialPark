@@ -32,4 +32,7 @@ public struct JspRenderData
 
     [FieldOffset(0x80)]
     public float AlphaDiscard;
+
+    [FieldOffset(0x84)]
+    public bool LightmapEnable;
 }

@@ -68,6 +68,7 @@ public class SharpRenderer : IDisposable
     public ConstantBuffer<UvAnimRenderData> tintedBuffer;
 
     public SharpShader fogLightShader;
+    public SharpShader fogLightDualShader;
     public ConstantBuffer<FogLightRenderData> fogLightBuffer;
 
     public VertexShader outlineVertexShader;
@@ -82,6 +83,7 @@ public class SharpRenderer : IDisposable
     public int selectionOutlineThickness = 2;
 
     public SharpShader jspShader;
+    public SharpShader jspDualShader;
     public ConstantBuffer<JspRenderData> jspBuffer;
 
     public void SetSharpShader()
@@ -124,6 +126,15 @@ public class SharpRenderer : IDisposable
             });
         fogLightBuffer = new ConstantBuffer<FogLightRenderData>(device.Device);
 
+        fogLightDualShader = new SharpShader(device, Path.Combine(Program.ResourcesFolder, "SharpDX", "Shader_FogLight.hlsl"),
+            new SharpShaderDescription() { VertexShaderFunction = "VS_Dual", PixelShaderFunction = "PS_Dual" },
+            new InputElement[] {
+                    new InputElement("POSITION", 0, Format.R32G32B32A32_Float, 0, 0),
+                    new InputElement("COLOR", 0, Format.R8G8B8A8_UNorm, 16, 0),
+                    new InputElement("TEXCOORD", 0, Format.R32G32_Float, 20, 0),
+                    new InputElement("NORMAL", 0, Format.R32G32B32_Float, 28, 0),
+                    new InputElement("TEXCOORD", 1, Format.R32G32_Float, 40, 0)
+            });
 
         jspShader = new SharpShader(device, Path.Combine(Program.ResourcesFolder, "SharpDX", "Shader_JSP.hlsl"),
             new SharpShaderDescription() { VertexShaderFunction = "VS", PixelShaderFunction = "PS" },
@@ -131,8 +142,18 @@ public class SharpRenderer : IDisposable
                     new InputElement("POSITION", 0, Format.R32G32B32A32_Float, 0, 0),
                     new InputElement("COLOR", 0, Format.R8G8B8A8_UNorm, 16, 0),
                     new InputElement("TEXCOORD", 0, Format.R32G32_Float, 20, 0),
+                    new InputElement("TEXCOORD", 1, Format.R32G32_Float, 40, 0),
             });
         jspBuffer = new ConstantBuffer<JspRenderData>(device.Device);
+
+        jspDualShader = new SharpShader(device, Path.Combine(Program.ResourcesFolder, "SharpDX", "Shader_JSP.hlsl"),
+            new SharpShaderDescription() { VertexShaderFunction = "VS", PixelShaderFunction = "PS_Dual" },
+            new InputElement[] {
+                    new InputElement("POSITION", 0, Format.R32G32B32A32_Float, 0, 0),
+                    new InputElement("COLOR", 0, Format.R8G8B8A8_UNorm, 16, 0),
+                    new InputElement("TEXCOORD", 0, Format.R32G32_Float, 20, 0),
+                    new InputElement("TEXCOORD", 1, Format.R32G32_Float, 40, 0),
+            });
 
         // The outline is a fullscreen pass with no vertex input, so it doesn't use SharpShader (which needs an input layout)
         string outlinePath = Path.Combine(Program.ResourcesFolder, "SharpDX", "Shader_Outline.hlsl");
@@ -957,8 +978,10 @@ public class SharpRenderer : IDisposable
         tintedShader?.Dispose();
         fogLightBuffer?.Dispose();
         fogLightShader?.Dispose();
+        fogLightDualShader?.Dispose();
         jspBuffer?.Dispose();
         jspShader?.Dispose();
+        jspDualShader?.Dispose();
         outlineBuffer?.Dispose();
         Utilities.Dispose(ref outlineVertexShader);
         Utilities.Dispose(ref outlinePixelShader);

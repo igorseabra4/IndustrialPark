@@ -1526,6 +1526,7 @@ public partial class MainForm : Form
         { AssetType.Light, typeof(AssetLITE) },
         { AssetType.Marker, typeof(AssetMRKR) },
         { AssetType.MovePoint, typeof(AssetMVPT) },
+        { AssetType.NavigationMesh, typeof(AssetNGMS) },
         { AssetType.Villain, typeof(AssetNPC) },
         { AssetType.Pendulum, typeof(AssetPEND) },
         { AssetType.Pickup, typeof(AssetPKUP) },

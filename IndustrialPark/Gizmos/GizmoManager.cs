@@ -278,11 +278,18 @@ public class GizmoManager
                 archiveEditor.RefreshReferencedTransformMatrices(clickableAsset);
     }
 
-    private static bool CanUsePositionGizmo(IClickableAsset asset) =>
-        asset is not AssetDTRK && (asset is not AssetSFX sfx || sfx.PlayIn3D && (!sfx.UseAttach || sfx.GetAttach?.Invoke(sfx.Attach) is not IClickableAsset));
+    private static bool CanUsePositionGizmo(IClickableAsset asset) => asset switch
+    {
+        AssetDTRK or AssetGRSM or AssetNGMS => false,
+        AssetSFX sfx => sfx.PlayIn3D && (!sfx.UseAttach || sfx.GetAttach?.Invoke(sfx.Attach) is not IClickableAsset),
+        _ => true,
+    };
 
-    private static bool CanUseScaleGizmo(IScalableAsset asset) =>
-        asset is not AssetSFX sfx || sfx.PlayIn3D;
+    private static bool CanUseScaleGizmo(IScalableAsset asset) => asset switch
+    {
+        AssetSFX sfx => sfx.PlayIn3D,
+        _ => true,
+    };
 
     public void TrySelectGizmo(Ray r)
     {

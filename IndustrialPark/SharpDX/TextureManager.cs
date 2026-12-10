@@ -17,9 +17,22 @@ public class TextureManager
 
     public ShaderResourceView GetTextureFromDictionary(Material_0007 material)
     {
-        if (material != null && material.texture != null && Textures.TryGetValue(material.texture.DiffuseTextureName, out ShaderResourceView texture) && !texture.IsDisposed)
+        return GetTextureFromDictionary(material?.texture?.DiffuseTextureName);
+    }
+
+    public ShaderResourceView GetTextureFromDictionary(string name)
+    {
+        if (TryGetTexture(name, out ShaderResourceView texture))
             return texture;
         return Program.Renderer.whiteDefault;
+    }
+
+    internal bool TryGetTexture(string name, out ShaderResourceView texture)
+    {
+        if (name != null && Textures.TryGetValue(name, out texture) && texture != null && !texture.IsDisposed)
+            return true;
+        texture = null;
+        return false;
     }
 
     public ShaderResourceView GetTextureFromDictionary(uint assetID)

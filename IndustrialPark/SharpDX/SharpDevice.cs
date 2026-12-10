@@ -31,6 +31,7 @@ public class SharpDevice : IDisposable
     private DepthStencilState _defaultDepthState;
     private DepthStencilState _noDepthState;
     private DepthStencilState _readOnlyDepthState;
+    private DepthStencilState _dualPassDepthState;
 
     private BlendState _defaultBlendState;
     private BlendState _alphaBlendState;
@@ -39,6 +40,7 @@ public class SharpDevice : IDisposable
     private readonly Dictionary<(bool SelectionMask, bool Enabled, BlendOperation Operation, BlendOption Source, BlendOption Destination, BlendOperation AlphaOperation, BlendOption SourceAlpha, BlendOption DestinationAlpha, ColorWriteMaskFlags WriteMask), BlendState> _blendStates = new();
 
     private readonly Dictionary<(CullMode Cull, FillMode Fill, bool GraphicsMode), RasterizerState> _rasterStates = new();
+    private readonly Dictionary<(RasterizerState BaseState, bool GraphicsMode, bool Wireframe), RasterizerState> _overlayRasterStates = new();
 
     public readonly record struct SamplerSettings(TextureAddressMode AddressU, TextureAddressMode AddressV);
 
@@ -166,6 +168,8 @@ public class SharpDevice : IDisposable
         readOnlyDescription.DepthWriteMask = DepthWriteMask.Zero;
 
         _readOnlyDepthState = new DepthStencilState(Device, readOnlyDescription);
+        readOnlyDescription.DepthComparison = Comparison.LessEqual;
+        _dualPassDepthState = new DepthStencilState(Device, readOnlyDescription);
 
         _depthState = _defaultDepthState;
     }
@@ -323,14 +327,18 @@ public class SharpDevice : IDisposable
             state.Dispose();
         foreach (var state in _rasterStates.Values)
             state.Dispose();
+        foreach (var state in _overlayRasterStates.Values)
+            state.Dispose();
 
         _rasterStates.Clear();
+        _overlayRasterStates.Clear();
         _blendStates.Clear();
         _samplerStates.Clear();
 
         Utilities.Dispose(ref _defaultDepthState);
         Utilities.Dispose(ref _noDepthState);
         Utilities.Dispose(ref _readOnlyDepthState);
+        Utilities.Dispose(ref _dualPassDepthState);
 
         Utilities.Dispose(ref _defaultBlendState);
         Utilities.Dispose(ref _alphaBlendState);
@@ -394,6 +402,35 @@ public class SharpDevice : IDisposable
 
         _rasterState = state;
         DeviceContext.Rasterizer.State = _rasterState;
+    }
+
+    public void DrawOverlayMesh(SharpMesh mesh, bool wireframe)
+    {
+        var key = (_rasterState, currentMode, wireframe);
+        if (!_overlayRasterStates.TryGetValue(key, out var overlayState))
+        {
+            var description = _rasterState.Description;
+            if (wireframe)
+                description.FillMode = FillMode.Wireframe;
+            description.DepthBias = -8;
+            description.SlopeScaledDepthBias = -0.1f;
+            description.DepthBiasClamp = -0.0001f;
+            overlayState = new RasterizerState(Device, description);
+            _overlayRasterStates.Add(key, overlayState);
+        }
+
+        try
+        {
+            DeviceContext.Rasterizer.State = overlayState;
+            DeviceContext.OutputMerger.SetDepthStencilState(_readOnlyDepthState);
+            mesh.Begin(this);
+            mesh.Draw(this, 0);
+        }
+        finally
+        {
+            DeviceContext.Rasterizer.State = _rasterState;
+            DeviceContext.OutputMerger.SetDepthStencilState(_depthState);
+        }
     }
 
     private CullMode currentCullMode = CullMode.Back;
@@ -493,7 +530,7 @@ public class SharpDevice : IDisposable
         _blendState = GetOrCreateBlendState(BlendStateDescription.Default());
     }
 
-    public void SetBlend(BlendOperation operation, BlendOption source, BlendOption destination)
+    public void SetBlend(BlendOperation operation, BlendOption source, BlendOption destination, bool blendAlpha = false)
     {
         var description = BlendStateDescription.Default();
         var target = description.RenderTarget[0];
@@ -502,11 +539,26 @@ public class SharpDevice : IDisposable
         target.SourceBlend = source;
         target.DestinationBlend = destination;
         target.IsBlendEnabled = true;
+        if (blendAlpha)
+        {
+            target.SourceAlphaBlend = AlphaBlendOption(source);
+            target.DestinationAlphaBlend = AlphaBlendOption(destination);
+        }
 
         description.RenderTarget[0] = target;
 
         _blendState = GetOrCreateBlendState(description);
     }
+
+    private static BlendOption AlphaBlendOption(BlendOption option) => option switch
+    {
+        BlendOption.SourceColor => BlendOption.SourceAlpha,
+        BlendOption.InverseSourceColor => BlendOption.InverseSourceAlpha,
+        BlendOption.DestinationColor => BlendOption.DestinationAlpha,
+        BlendOption.InverseDestinationColor => BlendOption.InverseDestinationAlpha,
+        BlendOption.SourceAlphaSaturate => BlendOption.One,
+        _ => option
+    };
 
     public void SetBlendStateAlphaBlend()
     {
@@ -582,6 +634,25 @@ public class SharpDevice : IDisposable
         _depthState = _readOnlyDepthState;
     }
 
+    internal void DrawDualPass(BlendOption source, BlendOption destination, Action draw)
+    {
+        var savedBlend = _blendState;
+        var savedDepth = _depthState;
+        try
+        {
+            SetBlend(BlendOperation.Add, source, destination, blendAlpha: true);
+            _depthState = _dualPassDepthState;
+            UpdateAllStates();
+            draw();
+        }
+        finally
+        {
+            _blendState = savedBlend;
+            _depthState = savedDepth;
+            UpdateAllStates();
+        }
+    }
+
     /// <summary>
     /// Set current sampler state to default
     /// </summary>
@@ -596,6 +667,12 @@ public class SharpDevice : IDisposable
     {
         bool anisotropic = AnisotropicFiltering > 1;
         _samplerState = GetOrCreateSamplerState(settings, anisotropic, anisotropic ? AnisotropicFiltering : 1);
+    }
+
+    public void SetSamplerState(int slot, SamplerSettings settings)
+    {
+        bool anisotropic = AnisotropicFiltering > 1;
+        DeviceContext.PixelShader.SetSampler(slot, GetOrCreateSamplerState(settings, anisotropic, anisotropic ? AnisotropicFiltering : 1));
     }
 
     private SamplerState GetOrCreateSamplerState(SamplerSettings settings, bool anisotropic, int maximumAnisotropy)

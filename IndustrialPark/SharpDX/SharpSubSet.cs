@@ -1,5 +1,6 @@
 ﻿using SharpDX;
 using SharpDX.Direct3D11;
+using RenderWareFile.Sections;
 
 namespace IndustrialPark;
 
@@ -13,6 +14,9 @@ public class SharpSubSet
     /// </summary>
     public string DiffuseMapName { get; set; }
     internal string AnimatedTextureName { get; set; }
+    internal string LightmapName { get; set; }
+    internal MaterialEffectDualTextures DualTextureEffect { get; set; }
+    internal MaterialEffectDualTextures JspDualTextureEffect { get; set; }
 
     /// <summary>
     /// Diffuse map

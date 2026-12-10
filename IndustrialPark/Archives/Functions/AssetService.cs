@@ -172,12 +172,16 @@ public static class AssetService
             AssetType.NPCProperties => new AssetVILP(AHDR, reader),
             AssetType.Volume => new AssetVOLU(AHDR, reader),
             AssetType.ZipLine => new AssetZLIN(AHDR, reader),
+
+            AssetType.NavigationMesh => new AssetNGMS(AHDR, reader),
+            AssetType.NPCSettings => new AssetNPCS(AHDR, reader),
+            AssetType.Subtitles => new AssetSUBT(AHDR, reader),
+
             AssetType.Sound or AssetType.SoundStream => new AssetSound(AHDR),
-            AssetType.NavigationMesh or AssetType.SlideProperty or AssetType.SceneSettings => new AssetGenericBase(AHDR, reader),
-            AssetType.BinkVideo or AssetType.CutsceneStreamingSound or AssetType.MorphTarget or AssetType.NPCSettings or AssetType.RawImage or AssetType.Subtitles or AssetType.UIFN or AssetType.Null or AssetType.CutsceneTableOfContents or AssetType.SoundInfo => new AssetGeneric(AHDR),
-            _ => null,
+            AssetType.SlideProperty or AssetType.SceneSettings => new AssetGenericBase(AHDR, reader),
+            AssetType.BinkVideo or AssetType.CutsceneStreamingSound or AssetType.MorphTarget or AssetType.RawImage or AssetType.UIFN or AssetType.CutsceneTableOfContents or AssetType.SoundInfo => new AssetGeneric(AHDR),
+            _ => throw new Exception($"Unknown asset type ({AHDR.assetType})"),
         };
-        throw new Exception($"Unknown asset type ({AHDR.assetType})");
     }
 
     private static AssetDYNA ConvertHeaderToDYNA(Section_AHDR AHDR, EndianBinaryReader reader)

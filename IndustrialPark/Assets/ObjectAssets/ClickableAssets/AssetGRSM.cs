@@ -220,8 +220,7 @@ namespace IndustrialPark.Assets
             renderer.device.SetBlendStateAlphaBlend();
             renderer.device.UpdateAllStates();
 
-            mesh.Begin(renderer.device);
-            mesh.Draw(renderer.device, 0);
+            renderer.device.DrawOverlayMesh(mesh, false);
         }
 
         public float? GetIntersectionPosition(SharpRenderer renderer, Ray ray)

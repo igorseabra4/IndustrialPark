@@ -328,6 +328,7 @@ namespace IndustrialPark.Assets
                 renderData.Color = renderer.selectedObjectColor;
             else
                 renderData.Color = Vector4.One;
+            renderData.Color.W = 0.5f;
 
             renderer.tintedBuffer.UpdateValue(renderData);
             renderer.device.DeviceContext.VertexShader.SetConstantBuffer(0, renderer.tintedBuffer.Buffer);
@@ -336,8 +337,7 @@ namespace IndustrialPark.Assets
             renderer.device.SetBlendStateAlphaBlend();
             renderer.device.UpdateAllStates();
 
-            mesh.Begin(renderer.device);
-            mesh.Draw(renderer.device, 0);
+            renderer.device.DrawOverlayMesh(mesh, false);
         }
 
         public float? GetIntersectionPosition(SharpRenderer renderer, Ray ray)

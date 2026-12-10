@@ -333,7 +333,12 @@ namespace IndustrialPark.Assets
 
         public BlendOption GetSharpBlendMode(bool src)
         {
-            switch (src ? SourceBlend : DestinationBlend)
+            return GetSharpBlendMode(src ? SourceBlend : DestinationBlend, src);
+        }
+
+        internal static BlendOption GetSharpBlendMode(BlendFactorType mode, bool src)
+        {
+            switch (mode)
             {
                 case BlendFactorType.Zero:
                     return BlendOption.Zero;

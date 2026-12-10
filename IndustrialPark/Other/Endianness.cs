@@ -92,6 +92,31 @@ public class EndianBinaryReader : BinaryReader
 
     public bool ReadInt32Bool() => ReadInt32() != 0;
 
+    public int ReadCount()
+    {
+        int count = ReadInt32();
+        if (count < 0)
+            throw new InvalidDataException("Binary data contains a negative array count.");
+        return count;
+    }
+
+    public void RequireBytes(long end, long count)
+    {
+        if (count < 0)
+            throw new InvalidDataException("Binary data contains a negative byte count.");
+
+        long position = BaseStream.Position;
+        if (position > end || count > end - position)
+            throw new InvalidDataException("Binary data is truncated or contains an invalid array count.");
+    }
+
+    public byte[] ReadPadding(long start, long end)
+    {
+        int length = (int)((4 - (BaseStream.Position - start) % 4) % 4);
+        RequireBytes(end, length);
+        return ReadBytes(length);
+    }
+
     public string ReadString(int length) => Encoding1252.GetString(ReadBytes(length));
 
     public AssetColor ReadColor() => new AssetColor(ReadByte(), ReadByte(), ReadByte(), ReadByte());
@@ -209,5 +234,15 @@ public class EndianBinaryWriter : BinaryWriter
     {
         for (int i = 0; i < count; i++)
             Write((byte)(i < text.Length ? text[i] : 0));
+    }
+
+    public void WritePadding(long start, int count, byte[] original)
+    {
+        if (count == 0)
+            return;
+
+        int length = (int)((4 - (BaseStream.Position - start) % 4) % 4);
+        for (int i = 0; i < length; i++)
+            Write(original != null && i < original.Length ? original[i] : (byte)0);
     }
 }

@@ -54,17 +54,8 @@ public class RenderWareModelFile
                 vertexAmount = w.worldStruct.numVertices;
                 triangleAmount = w.worldStruct.numTriangles;
 
-                foreach (Material_0007 m in w.materialList.materialList)
-                {
-                    if (m.texture != null)
-                    {
-                        materialList.Add(m);
-                    }
-                    else
-                    {
-                        materialList.Add(null);
-                    }
-                }
+                foreach (var material in w.materialList.materialList)
+                    materialList.Add(material.texture != null || GetDualTextureEffects(material).Model != null ? material : null);
                 if (w.firstWorldChunk is AtomicSector_0009 a)
                 {
                     AddAtomic(device, a, materialList, w);
@@ -192,10 +183,15 @@ public class RenderWareModelFile
 
             if (indexList.Count - previousIndexCount > 0)
             {
+                var (dualTexture, jspDualTexture) = GetDualTextureEffects(MaterialList[i]);
                 SubsetList.Add(new SharpSubSet(previousIndexCount, indexList.Count - previousIndexCount,
-                    Program.TextureManager.GetTextureFromDictionary(MaterialList[i]), MaterialList[i] != null ? ((AssetColor)MaterialList[i]?.materialStruct.color).ToVector4() : Vector4.One, 
+                    Program.TextureManager.GetTextureFromDictionary(MaterialList[i]), MaterialList[i]?.texture != null ? ((AssetColor)MaterialList[i].materialStruct.color).ToVector4() : Vector4.One,
                     MaterialList[i]?.texture?.DiffuseTextureName ?? DefaultTexture,
-                    EnablePrelight: (world.worldStruct.worldFlags & WorldFlags.HasVertexColors) != 0, EnableLights: (world.worldStruct.worldFlags & WorldFlags.UseLighting) != 0));
+                    EnablePrelight: (world.worldStruct.worldFlags & WorldFlags.HasVertexColors) != 0, EnableLights: (world.worldStruct.worldFlags & WorldFlags.UseLighting) != 0)
+                {
+                    DualTextureEffect = dualTexture,
+                    JspDualTextureEffect = jspDualTexture
+                });
             }
 
             previousIndexCount = indexList.Count();
@@ -224,6 +220,7 @@ public class RenderWareModelFile
         List<Vector3> vertexList1 = new List<Vector3>();
         List<Vector3> normalList = new List<Vector3>();
         List<Vector2> textCoordList = new List<Vector2>();
+        List<Vector2> textCoordList2 = new List<Vector2>();
         List<SharpDX.Color> colorList = new List<SharpDX.Color>();
 
         if (g.geometryStruct.morphTargets != null && g.geometryStruct.morphTargets.Length > 0)
@@ -275,6 +272,20 @@ public class RenderWareModelFile
                 textCoordList.Add(new Vector2());
         }
 
+        if ((g.geometryStruct.geometryFlags & GeometryFlags.rpGEOMETRYTEXTURED2) != 0)
+        {
+            for (int i = 0; i < vertexList1.Count; i++)
+            {
+                Vertex2 tc = g.geometryStruct.textCoords2[i];
+                textCoordList2.Add(new Vector2(tc.X, tc.Y));
+            }
+        }
+        else
+        {
+            textCoordList2 = textCoordList;
+        }
+
+        bool hasLightmapCoordinates = g.geometryStruct.textCoords2 != null && g.geometryStruct.textCoords2.Length == vertexList1.Count;
         List<SharpSubSet> SubsetList = new List<SharpSubSet>();
         List<int> indexList = new List<int>();
         int previousIndexCount = 0;
@@ -293,11 +304,17 @@ public class RenderWareModelFile
 
             if (indexList.Count - previousIndexCount > 0)
             {
+                var (dualTexture, jspDualTexture) = GetDualTextureEffects(materialList[i]);
                 SubsetList.Add(new SharpSubSet(previousIndexCount, indexList.Count - previousIndexCount,
                     Program.TextureManager.GetTextureFromDictionary(materialList[i]), 
                     materialList[i] != null && (g.geometryStruct.geometryFlags & GeometryFlags.rpGEOMETRYMODULATEMATERIALCOLOR) != 0 ? ((AssetColor)materialList[i]?.materialStruct.color).ToVector4() : Vector4.One,
                     materialList[i]?.texture?.DiffuseTextureName ?? DefaultTexture, materialList[i]?.materialStruct.diffuse ?? 1f, materialList[i]?.materialStruct.ambient ?? 1f,
-                    (g.geometryStruct.geometryFlags & GeometryFlags.rpGEOMETRYPRELIT) != 0, (g.geometryStruct.geometryFlags & GeometryFlags.rpGEOMETRYLIGHTS) != 0));
+                    (g.geometryStruct.geometryFlags & GeometryFlags.rpGEOMETRYPRELIT) != 0, (g.geometryStruct.geometryFlags & GeometryFlags.rpGEOMETRYLIGHTS) != 0)
+                {
+                    LightmapName = GetJspLightmapName(materialList[i], hasLightmapCoordinates),
+                    DualTextureEffect = dualTexture,
+                    JspDualTextureEffect = jspDualTexture
+                });
             }
 
             previousIndexCount = indexList.Count();
@@ -308,14 +325,13 @@ public class RenderWareModelFile
         else
             triangleList.AddRange(FilterTriangleList(indexList.ToArray(), offset: triangleListOffset));
 
-
         triangleListOffset += vertexList1.Count;
 
         if (SubsetList.Count > 0)
         {
             VertexColoredTexturedNormalized[] vertices = new VertexColoredTexturedNormalized[vertexList1.Count];
             for (int i = 0; i < vertices.Length; i++)
-                vertices[i] = new VertexColoredTexturedNormalized(vertexList1[i], textCoordList[i], colorList[i], normalList[i]);
+                vertices[i] = new VertexColoredTexturedNormalized(vertexList1[i], textCoordList[i], colorList[i], normalList[i], textCoordList2[i]);
             AddToMeshList(SharpMesh.Create(device,
                 vertices,
                 indexList.ToArray(),
@@ -369,7 +385,7 @@ public class RenderWareModelFile
         bool usePrelight = geo is World_000B ? (((World_000B)geo).worldStruct.worldFlags & WorldFlags.HasVertexColors) != 0 : (((Geometry_000F)geo).geometryStruct.geometryFlags & GeometryFlags.rpGEOMETRYPRELIT) != 0;
         bool modulateMaterialColor = geo is World_000B ? (((World_000B)geo).worldStruct.worldFlags & WorldFlags.ModulateMaterialColors) != 0 : (((Geometry_000F)geo).geometryStruct.geometryFlags & GeometryFlags.rpGEOMETRYMODULATEMATERIALCOLOR) != 0;
 
-        List<VertexColoredTextured> vertexList = new List<VertexColoredTextured>();
+        List<VertexColoredTexturedNormalized> vertexList = new List<VertexColoredTexturedNormalized>();
         int previousAmount = 0;
         List<SharpSubSet> subSetList = new List<SharpSubSet>();
 
@@ -381,8 +397,9 @@ public class RenderWareModelFile
                 Vector3 position = Vector3.TransformCoordinate(new Vector3(vertexList1[i].X, vertexList1[i].Y, vertexList1[i].Z), transformMatrix);
                 SharpDX.Color color = new SharpDX.Color(colorList[i].R, colorList[i].G, colorList[i].B, colorList[i].A);
                 Vector2 texcoord = new Vector2(textCoordList[i].X, textCoordList[i].Y);
+                Vector3 normal = i < normalList.Count ? new Vector3(normalList[i].X, normalList[i].Y, normalList[i].Z) : Vector3.Zero;
 
-                vertexList.Add(new VertexColoredTextured(position, texcoord, color));
+                vertexList.Add(new VertexColoredTexturedNormalized(position, texcoord, color, normal, texcoord));
                 vertexListG.Add(position);
             }
         }
@@ -393,6 +410,7 @@ public class RenderWareModelFile
                 Vector3 position = Vector3.TransformCoordinate(new Vector3(vec4vertices[i].X, vec4vertices[i].Y, vec4vertices[i].Z), transformMatrix);
                 SharpDX.Color color = (colorList.Count != 0) ? new SharpDX.Color(colorList[i].R * 2, colorList[i].G * 2, colorList[i].B * 2, colorList[i].A * 2) : new SharpDX.Color(255, 255, 255, 255);
                 Vector2 texcoord = new Vector2(textCoordList[i].X, textCoordList[i].Y);
+                Vector3 normal = i < normalList.Count ? new Vector3(normalList[i].X, normalList[i].Y, normalList[i].Z) : Vector3.Zero;
 
                 if ((vec4vertices[i].W & 0xffff) == 0x8000 && vertexList.Count != 0)
                 {
@@ -400,15 +418,20 @@ public class RenderWareModelFile
                     vertexList.Add(vertexList.Last());
                 }
 
-                vertexList.Add(new VertexColoredTextured(position, texcoord, color));
+                vertexList.Add(new VertexColoredTexturedNormalized(position, texcoord, color, normal, texcoord));
                 vertexListG.Add(position);
             }
         }
 
+        var (dualTexture, jspDualTexture) = GetDualTextureEffects(MaterialStream[0]);
         subSetList.Add(new SharpSubSet(previousAmount, vertexList.Count() - previousAmount, Program.TextureManager.GetTextureFromDictionary(MaterialStream[0]),
-            modulateMaterialColor ? ((AssetColor)MaterialStream[0]?.materialStruct.color).ToVector4() : Vector4.One,
+            modulateMaterialColor && MaterialStream[0] != null && (geo is not World_000B || MaterialStream[0].texture != null) ? ((AssetColor)MaterialStream[0].materialStruct.color).ToVector4() : Vector4.One,
             MaterialStream[0]?.texture?.DiffuseTextureName ?? DefaultTexture,
-            MaterialStream[0]?.materialStruct.diffuse ?? 1f, MaterialStream[0]?.materialStruct.ambient ?? 1f, usePrelight, useLights));
+            MaterialStream[0]?.materialStruct.diffuse ?? 1f, MaterialStream[0]?.materialStruct.ambient ?? 1f, usePrelight, useLights)
+        {
+            DualTextureEffect = dualTexture,
+            JspDualTextureEffect = jspDualTexture
+        });
         previousAmount = vertexList.Count();
 
         if (vertexList.Count > 0)
@@ -431,6 +454,7 @@ public class RenderWareModelFile
         List<Vertex3> normalList = new List<Vertex3>();
         List<RenderWareFile.Color> colorList = new List<RenderWareFile.Color>();
         List<Vertex2> textCoordList = new List<Vertex2>();
+        List<Vertex2> lightmapCoordList = new List<Vertex2>();
 
         bool useLights = geo is World_000B ? (((World_000B)geo).worldStruct.worldFlags & WorldFlags.UseLighting) != 0 : (((Geometry_000F)geo).geometryStruct.geometryFlags & GeometryFlags.rpGEOMETRYLIGHTS) != 0;
         bool usePrelight = geo is World_000B ? (((World_000B)geo).worldStruct.worldFlags & WorldFlags.HasVertexColors) != 0 : (((Geometry_000F)geo).geometryStruct.geometryFlags & GeometryFlags.rpGEOMETRYPRELIT) != 0;
@@ -462,6 +486,12 @@ public class RenderWareModelFile
                 foreach (var v in dec.entries)
                     textCoordList.Add(v);
             }
+            else if (d.attr == rwGCNVertexAttribute.rwGCNVA_TEX1)
+            {
+                var dec = (VertexAttribute<Vertex2>)d;
+                foreach (var v in dec.entries)
+                    lightmapCoordList.Add(v);
+            }
         }
 
         List<VertexColoredTexturedNormalized> vertexList = new();
@@ -479,6 +509,7 @@ public class RenderWareModelFile
                     Vector3 position = new Vector3();
                     SharpDX.Color color = new SharpDX.Color(255, 255, 255, 255);
                     Vector2 textureCoordinate = new Vector2();
+                    Vector2 lightmapCoordinate = new Vector2();
                     Vector3 normal = new Vector3();
 
                     for (int j = 0; j < objectList.Count(); j++)
@@ -500,6 +531,10 @@ public class RenderWareModelFile
                                 textureCoordinate.X = textCoordList[objectList[j]].X;
                                 textureCoordinate.Y = textCoordList[objectList[j]].Y;
                                 break;
+                            case rwGCNVertexAttribute.rwGCNVA_TEX1:
+                                lightmapCoordinate.X = lightmapCoordList[objectList[j]].X;
+                                lightmapCoordinate.Y = lightmapCoordList[objectList[j]].Y;
+                                break;
                             case rwGCNVertexAttribute.rwGCNVA_NRM:
                                 normal = new Vector3(
                                     normalList[objectList[j]].X,
@@ -509,7 +544,9 @@ public class RenderWareModelFile
                         }
                     }
 
-                    vertexList.Add(new VertexColoredTexturedNormalized(position, textureCoordinate, color, normal));
+                    if (lightmapCoordList.Count == 0)
+                        lightmapCoordinate = textureCoordinate;
+                    vertexList.Add(new VertexColoredTexturedNormalized(position, textureCoordinate, color, normal, lightmapCoordinate));
 
                     indexList.Add(k);
                     k++;
@@ -517,12 +554,18 @@ public class RenderWareModelFile
                     vertexListG.Add(position);
                 }
 
+                var (dualTexture, jspDualTexture) = GetDualTextureEffects(MaterialStream[td.MaterialIndex]);
                 subSetList.Add(new SharpSubSet(previousAmount, vertexList.Count() - previousAmount,
                     Program.TextureManager.GetTextureFromDictionary(MaterialStream[td.MaterialIndex]),
-                    MaterialStream[td.MaterialIndex] != null && modulateMaterialColor ? ((AssetColor)MaterialStream[td.MaterialIndex]?.materialStruct.color).ToVector4() : Vector4.One,
+                    MaterialStream[td.MaterialIndex] != null && (geo is not World_000B || MaterialStream[td.MaterialIndex].texture != null) && modulateMaterialColor ? ((AssetColor)MaterialStream[td.MaterialIndex].materialStruct.color).ToVector4() : Vector4.One,
                     MaterialStream[td.MaterialIndex]?.texture?.DiffuseTextureName ?? DefaultTexture,
                     MaterialStream[td.MaterialIndex]?.materialStruct.diffuse ?? 1f, MaterialStream[td.MaterialIndex]?.materialStruct.ambient ?? 1f,
-                    usePrelight, useLights));
+                    usePrelight, useLights)
+                {
+                    LightmapName = GetJspLightmapName(MaterialStream[td.MaterialIndex], lightmapCoordList.Count > 0),
+                    DualTextureEffect = dualTexture,
+                    JspDualTextureEffect = jspDualTexture
+                });
 
                 previousAmount = vertexList.Count();
             }
@@ -540,6 +583,82 @@ public class RenderWareModelFile
         }
         else
             AddToMeshList(null);
+    }
+
+    internal static string GetJspLightmapName(Material_0007 material, bool hasLightmapCoordinates)
+    {
+        if (!hasLightmapCoordinates || material?.materialExtension?.extensionSectionList == null)
+            return null;
+
+        foreach (var effect in material.materialExtension.extensionSectionList.OfType<MaterialEffectsPLG_0120>())
+        {
+            if (effect.value != MaterialEffectType.DualTextures)
+                continue;
+            var dual = effect.materialEffect1 as MaterialEffectDualTextures ?? effect.materialEffect2 as MaterialEffectDualTextures;
+            string name = dual?.Texture?.DiffuseTextureName;
+            if (!string.IsNullOrEmpty(name))
+                return name;
+        }
+        return null;
+    }
+
+    internal static (MaterialEffectDualTextures Model, MaterialEffectDualTextures Jsp) GetDualTextureEffects(Material_0007 material)
+    {
+        if (material?.materialExtension?.extensionSectionList == null)
+            return (null, null);
+
+        MaterialEffectDualTextures model = null;
+        MaterialEffectDualTextures jsp = null;
+        foreach (var effect in material.materialExtension.extensionSectionList.OfType<MaterialEffectsPLG_0120>())
+        {
+            if (effect.value != MaterialEffectType.DualTextures && effect.value != MaterialEffectType.DualTexturesUvTransformation)
+                continue;
+            if (model != null && effect.value == MaterialEffectType.DualTextures)
+                continue;
+            var dual = effect.materialEffect1 as MaterialEffectDualTextures ?? effect.materialEffect2 as MaterialEffectDualTextures;
+            if (dual == null || string.IsNullOrEmpty(dual.Texture?.DiffuseTextureName))
+                continue;
+            if ((int)dual.SourceBlendMode < 1 || (int)dual.SourceBlendMode > 11 ||
+                (int)dual.DestBlendMode < 1 || (int)dual.DestBlendMode > 10)
+            {
+                System.Diagnostics.Trace.TraceWarning($"Unsupported dual-texture blend modes: {dual.SourceBlendMode}, {dual.DestBlendMode}.");
+                continue;
+            }
+            model ??= dual;
+            if (effect.value == MaterialEffectType.DualTexturesUvTransformation)
+                jsp = dual;
+            if (model != null && jsp != null)
+                break;
+        }
+        return (model, jsp);
+    }
+
+    private static void DrawDualTexturePass(SharpRenderer renderer, SharpMesh mesh, int subsetIndex, SharpShader dualShader, SharpShader baseShader, bool isJsp = false)
+    {
+        var subset = mesh.SubSets[subsetIndex];
+        var dual = isJsp ? subset.JspDualTextureEffect : subset.DualTextureEffect;
+        if (!renderer.device.RenderTextures || renderer.device.SelectionMaskMode || dual == null ||
+            !Program.TextureManager.TryGetTexture(dual.Texture.DiffuseTextureName, out var texture))
+            return;
+
+        renderer.device.DeviceContext.PixelShader.SetShaderResource(1, texture);
+        var sampler = texture.Tag is SharpDevice.SamplerSettings settings
+            ? settings
+            : new SharpDevice.SamplerSettings(SharpDX.Direct3D11.TextureAddressMode.Wrap, SharpDX.Direct3D11.TextureAddressMode.Wrap);
+        renderer.device.SetSamplerState(1, sampler);
+        dualShader.Apply();
+        try
+        {
+            // PIPT and MatFX serialize the same RenderWare blend-function values.
+            var source = PipeInfo.GetSharpBlendMode((BlendFactorType)(int)dual.SourceBlendMode, true);
+            var destination = PipeInfo.GetSharpBlendMode((BlendFactorType)(int)dual.DestBlendMode, false);
+            renderer.device.DrawDualPass(source, destination, () => mesh.Draw(renderer.device, subsetIndex));
+        }
+        finally
+        {
+            renderer.device.DeviceContext.PixelShader.SetShaderResource(1, null);
+            baseShader.Apply();
+        }
     }
 
     public void Render(SharpRenderer renderer, Matrix world, Vector4 color, Vector3 uvAnimOffset, bool isSelected, bool[] atomicFlags)
@@ -619,12 +738,15 @@ public class RenderWareModelFile
                 renderer.device.UpdateAllStates();
 
                 meshList[i].Draw(renderer.device, j);
+                if (renderData.SelectedObjectColor == Vector4.Zero)
+                    DrawDualTexturePass(renderer, meshList[i], j, renderer.fogLightDualShader, renderer.fogLightShader);
             }
 #if DEBUG
             SharpRenderer.TotalVerticesDrawn += meshList[i].VerticesAmount;
             SharpRenderer.TotalAtomicsDrawn++;
 #endif
         }
+        renderer.device.DeviceContext.PixelShader.SetShaderResource(1, null);
     }
 
     public void RenderJsp(SharpRenderer renderer, Matrix world, bool isSelected, bool[] atomicFlags, xJSPNodeInfo[] nodeinfos,
@@ -668,23 +790,37 @@ public class RenderWareModelFile
             meshList[i].Begin(renderer.device);
             for (int j = 0; j < meshList[i].SubSets.Count; j++)
             {
-                jspRenderData.SelectedObjectColor = (isSelected || highlightAtomic == i || Program.TextureManager.IsSelected(meshList[i].SubSets[j].DiffuseMapName)) ? renderer.selectedObjectColor : Vector4.Zero;
-                jspRenderData.VertexColorEnable = renderer.RenderVertexColors && meshList[i].SubSets[j].EnablePrelight;
-                jspRenderData.MaterialColor = meshList[i].SubSets[j].DiffuseColor;
+                var subset = meshList[i].SubSets[j];
+                jspRenderData.SelectedObjectColor = (isSelected || highlightAtomic == i || Program.TextureManager.IsSelected(subset.DiffuseMapName)) ? renderer.selectedObjectColor : Vector4.Zero;
+                jspRenderData.VertexColorEnable = renderer.RenderVertexColors && subset.EnablePrelight && (subset.LightmapName == null || renderer.device.RenderTextures);
+                jspRenderData.LightmapEnable = renderer.RenderVertexColors && renderer.device.RenderTextures && subset.LightmapName != null;
+                jspRenderData.MaterialColor = subset.DiffuseColor;
 
                 renderer.jspBuffer.UpdateValue(jspRenderData);
                 renderer.jspShader.Apply();
-                if (meshList[i].SubSets[j].DiffuseMap.Tag is SharpDevice.SamplerSettings sdss)
+                if (subset.DiffuseMap.Tag is SharpDevice.SamplerSettings sdss)
                     renderer.device.SetSamplerState(sdss);
+                if (jspRenderData.LightmapEnable)
+                {
+                    var lightmap = Program.TextureManager.GetTextureFromDictionary(subset.LightmapName);
+                    renderer.device.DeviceContext.PixelShader.SetShaderResource(1, lightmap);
+                    var sampler = lightmap.Tag is SharpDevice.SamplerSettings lightmapSampler
+                        ? lightmapSampler
+                        : new SharpDevice.SamplerSettings(SharpDX.Direct3D11.TextureAddressMode.Wrap, SharpDX.Direct3D11.TextureAddressMode.Wrap);
+                    renderer.device.SetSamplerState(1, sampler);
+                }
                 renderer.device.UpdateAllStates();
 
                 meshList[i].Draw(renderer.device, j);
+                if (!jspRenderData.LightmapEnable && jspRenderData.SelectedObjectColor == Vector4.Zero)
+                    DrawDualTexturePass(renderer, meshList[i], j, renderer.jspDualShader, renderer.jspShader, isJsp: true);
             }
 #if DEBUG
             SharpRenderer.TotalVerticesDrawn += meshList[i].VerticesAmount;
             SharpRenderer.TotalAtomicsDrawn++;
 #endif
         }
+        renderer.device.DeviceContext.PixelShader.SetShaderResource(1, null);
     }
 
     public void RenderPipt(SharpRenderer renderer, Matrix world, Vector4 color, Vector3 uvAnimOffset, bool isSelected, bool[] atomicFlags, Dictionary<uint, PipeInfo> pipeEntries)
@@ -804,6 +940,8 @@ public class RenderWareModelFile
                 renderer.device.UpdateAllStates();
 
                 meshList[i].Draw(renderer.device, j);
+                if (renderData.SelectedObjectColor == Vector4.Zero)
+                    DrawDualTexturePass(renderer, meshList[i], j, renderer.fogLightDualShader, renderer.fogLightShader);
             }
 #if DEBUG
             SharpRenderer.TotalVerticesDrawn += meshList[i].VerticesAmount;
@@ -820,6 +958,7 @@ public class RenderWareModelFile
                 goto Draw;
             }
         }
+        renderer.device.DeviceContext.PixelShader.SetShaderResource(1, null);
     }
 
     public void Dispose()
