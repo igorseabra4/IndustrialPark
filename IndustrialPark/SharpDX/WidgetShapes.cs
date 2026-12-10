@@ -187,6 +187,58 @@ public static class WidgetShapes
         return shape;
     }
 
+    public static ShapeGeometry CylindricalSector(float angleDegrees)
+    {
+        if (!float.IsFinite(angleDegrees) || angleDegrees <= 0 || angleDegrees > 360)
+            throw new ArgumentOutOfRangeException(nameof(angleDegrees));
+
+        bool fullCircle = angleDegrees == 360;
+        int segments = Math.Max(1, (int)Math.Ceiling(angleDegrees / 7.5f));
+        float angle = MathUtil.DegreesToRadians(angleDegrees);
+        var shape = new ShapeGeometry();
+        int bottomCenter = shape.AddVertex(new Vector3(0, 0, 0));
+        int topCenter = shape.AddVertex(new Vector3(0, 1f, 0));
+        int arcVertices = fullCircle ? segments : segments + 1;
+        for (int i = 0; i < arcVertices; i++)
+        {
+            float direction = -angle / 2 + angle * i / segments;
+            float x = (float)Math.Sin(direction);
+            float z = (float)Math.Cos(direction);
+            shape.AddVertex(new Vector3(x, 0, z));
+            shape.AddVertex(new Vector3(x, 1f, z));
+        }
+
+        for (int i = 0; i < segments; i++)
+        {
+            int next = (i + 1) % arcVertices;
+            int bottom = 2 + 2 * i, top = bottom + 1;
+            int nextBottom = 2 + 2 * next, nextTop = nextBottom + 1;
+            shape.AddTriangle(bottomCenter, nextBottom, bottom);
+            shape.AddTriangle(topCenter, top, nextTop);
+            shape.AddTriangle(bottom, nextBottom, nextTop);
+            shape.AddTriangle(bottom, nextTop, top);
+            shape.AddEdge(bottom, nextBottom);
+            shape.AddEdge(top, nextTop);
+            shape.AddEdge(bottom, top);
+        }
+
+        if (!fullCircle)
+        {
+            int lastBottom = 2 + 2 * segments, lastTop = lastBottom + 1;
+            shape.AddTriangle(bottomCenter, 2, 3);
+            shape.AddTriangle(bottomCenter, 3, topCenter);
+            shape.AddTriangle(bottomCenter, topCenter, lastTop);
+            shape.AddTriangle(bottomCenter, lastTop, lastBottom);
+            shape.AddEdge(bottomCenter, 2);
+            shape.AddEdge(topCenter, 3);
+            shape.AddEdge(bottomCenter, lastBottom);
+            shape.AddEdge(topCenter, lastTop);
+            shape.AddEdge(bottomCenter, topCenter);
+            shape.AddEdge(lastBottom, lastTop);
+        }
+        return shape;
+    }
+
     public static ShapeGeometry Torus(float majorRadius = 1, float minorRadius = 0.1f, int segments = 24, int sides = 4)
     {
         CheckDimension(majorRadius, nameof(majorRadius));

@@ -234,6 +234,7 @@ public class SharpRenderer : IDisposable
     private SharpMesh cylinderWireframe;
     private SharpMesh sphereWireframe;
     private bool drawingWidgetWireframe;
+    private readonly Dictionary<float, SharpMesh> detectionSectors = new();
 #if DEBUG
     public SharpMesh BoundingBox { get; private set; }
     public List<Vector3> boundingBoxVertices;
@@ -506,6 +507,37 @@ public class SharpRenderer : IDisposable
         basicShader.Apply();
 
         (drawingWidgetWireframe ? sphereWireframe : Sphere).Draw(device);
+    }
+
+    public void DrawDetectionSector(Matrix world, float fov)
+    {
+        if (!detectionSectors.TryGetValue(fov, out var mesh))
+        {
+            mesh = CreateShapeMesh(WidgetShapes.CylindricalSector(fov), out _, out _, out _, createWireframe: false);
+            if (detectionSectors.Count >= 32)
+            {
+                var entry = detectionSectors.First();
+                entry.Value.Dispose();
+                detectionSectors.Remove(entry.Key);
+            }
+            detectionSectors.Add(fov, mesh);
+        }
+
+        renderData.worldViewProjection = world * viewProjection;
+        renderData.Color = mvptColor;
+        renderData.Color.W = WidgetAlpha;
+
+        device.SetCullModeNone();
+        device.ApplyRasterState();
+        device.SetBlendStateAlphaBlend();
+        device.DisableDepthBufferWrite();
+        device.UpdateAllStates();
+
+        basicBuffer.UpdateValue(renderData);
+        device.DeviceContext.VertexShader.SetConstantBuffer(0, basicBuffer.Buffer);
+        basicShader.Apply();
+
+        mesh.Draw(device);
     }
 
     public void DrawSphere(BoundingSphere sphere, bool isSelected, Vector4 normalColor)
@@ -896,6 +928,9 @@ public class SharpRenderer : IDisposable
         Utilities.Dispose(ref cubeWireframe);
         Utilities.Dispose(ref cylinderWireframe);
         Utilities.Dispose(ref sphereWireframe);
+        foreach (var mesh in detectionSectors.Values)
+            mesh.Dispose();
+        detectionSectors.Clear();
 #if DEBUG
         BoundingBox?.Dispose();
         BoundingBox = null;
