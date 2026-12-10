@@ -37,6 +37,7 @@ public static class ArchiveSoak
         public TimeSpan LoadTime;
         public Dictionary<AssetType, int> AssetsPerType = [];
         public List<SoakAssetError> Errors = [];
+        public List<SoakAssetError> NoDataAssets = [];
     }
 
     /// <summary>
@@ -104,12 +105,18 @@ public static class ArchiveSoak
                 }
 
                 foreach (var error in errors)
-                    result.Errors.Add(new SoakAssetError
+                {
+                    var assetError = new SoakAssetError
                     {
                         Error = error,
                         AssetType = archive.TryGetAsset(error.assetID, out Asset asset) ? asset.assetType :
                             assetTypes.GetValueOrDefault(error.assetID, AssetType.Null)
-                    });
+                    };
+                    if (error.reason == ErrorReason.NoData)
+                        result.NoDataAssets.Add(assetError);
+                    else
+                        result.Errors.Add(assetError);
+                }
             }
             catch (Exception ex)
             {
@@ -237,7 +244,7 @@ public static class ArchiveSoak
         }
 
         Section(sb, "FILES PER GAME / PLATFORM");
-        Table(sb, ["Game", "Platform", "Files", "Opened", "With Errors", "Failed", "Assets", "Errors"],
+        Table(sb, ["Game", "Platform", "Files", "Opened", "With Errors", "Failed", "Assets", "Errors", "No Data"],
             results.GroupBy(r => (r.Game, r.Platform))
                 .OrderBy(g => g.Key.Game).ThenBy(g => g.Key.Platform)
                 .Select(g => new[]
@@ -250,6 +257,7 @@ public static class ArchiveSoak
                     g.Count(r => !r.Opened).ToString(),
                     g.Sum(r => r.AssetCount).ToString(),
                     g.Sum(r => r.Errors.Count).ToString(),
+                    g.Sum(r => r.NoDataAssets.Count).ToString(),
                 }));
 
         Section(sb, "ERRORS PER REASON");
@@ -288,10 +296,12 @@ public static class ArchiveSoak
             foreach (var (type, count) in r.AssetsPerType)
                 assetsPerType[type] = assetsPerType.GetValueOrDefault(type) + count;
         var errorsPerType = allErrors.GroupBy(e => e.AssetType).ToDictionary(g => g.Key, g => g.Count());
+        var noDataPerType = opened.SelectMany(r => r.NoDataAssets)
+            .GroupBy(e => e.AssetType).ToDictionary(g => g.Key, g => g.Count());
         if (assetsPerType.Count == 0)
             sb.AppendLine("No assets.");
         else
-            Table(sb, ["Asset Type", "Assets", "Files", "Errors", "Error Rate"],
+            Table(sb, ["Asset Type", "Assets", "Files", "Errors", "Error Rate", "No Data"],
                 assetsPerType.OrderByDescending(kv => kv.Value).ThenBy(kv => TypeName(kv.Key))
                     .Select(kv =>
                     {
@@ -302,7 +312,8 @@ public static class ArchiveSoak
                             kv.Value.ToString(),
                             opened.Count(r => r.AssetsPerType.ContainsKey(kv.Key)).ToString(),
                             errors.ToString(),
-                            errors == 0 ? "-" : $"{100.0 * errors / kv.Value:0.##}%"
+                            errors == 0 ? "-" : $"{100.0 * errors / kv.Value:0.##}%",
+                            noDataPerType.GetValueOrDefault(kv.Key).ToString()
                         };
                     }));
 
@@ -345,8 +356,10 @@ public static class ArchiveSoak
             }
             else
             {
-                sb.AppendLine($"    {r.Game} | {r.Platform} | {r.AssetCount} assets | {r.LayerCount} layers | {FormatSize(r.FileSize)} | {r.LoadTime.TotalMilliseconds:0} ms | {r.Errors.Count} error(s)");
+                sb.AppendLine($"    {r.Game} | {r.Platform} | {r.AssetCount} assets | {r.LayerCount} layers | {FormatSize(r.FileSize)} | {r.LoadTime.TotalMilliseconds:0} ms | {r.Errors.Count} error(s) | {r.NoDataAssets.Count} no-data asset(s)");
                 foreach (var e in r.Errors)
+                    sb.AppendLine($"    {FormatError(e)}");
+                foreach (var e in r.NoDataAssets)
                     sb.AppendLine($"    {FormatError(e)}");
                 if (r.Exception != null)
                     sb.AppendLine($"    {r.Exception}");
@@ -374,6 +387,7 @@ public static class ArchiveSoak
             ["Files failed to open", (results.Count - opened.Count).ToString()],
             ["Total assets", totalAssets.ToString()],
             ["Total asset errors", errorCount.ToString()],
+            ["Assets with no data", opened.Sum(r => r.NoDataAssets.Count).ToString()],
             ["Asset error rate", totalAssets == 0 ? "-" : $"{100.0 * errorCount / totalAssets:0.###}%"],
             ["Total layers", opened.Sum(r => r.LayerCount).ToString()],
             ["Average assets per file", opened.Count == 0 ? "-" : $"{(double)totalAssets / opened.Count:0.##}"],
