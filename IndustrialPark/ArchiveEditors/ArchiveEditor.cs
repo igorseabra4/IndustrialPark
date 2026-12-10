@@ -921,21 +921,13 @@ public partial class ArchiveEditor : OwnerFocusForm
                     return;
             }
 
-            var asset = AssetService.ConvertHeaderToAsset(AHDR, false, out AssetError error);
-            if (error.reason != ErrorReason.NoError && error.reason != ErrorReason.SkipBuildTesting)
-            {
-                MessageBox.Show($"Unable to import asset: {error.reason} ({error.ErrorMessage})", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-            else
-            {
-                AssetTransformer.SetAssetPositionToView(asset);
+            var asset = AssetService.ConvertHeaderToAsset(AHDR, true, out _);
 
-                BeginTransaction();
-                archive.AddNewAsset(asset, SelectedLayerIndex);
-                EndTransaction();
+            BeginTransaction();
+            archive.AddNewAsset(asset, SelectedLayerIndex);
+            EndTransaction();
 
-                SetSelectedAsset(asset);
-            }
+            SetSelectedAsset(asset);
         }
     }
 

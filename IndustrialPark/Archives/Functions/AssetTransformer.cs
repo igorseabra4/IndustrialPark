@@ -8,46 +8,18 @@ namespace IndustrialPark.Archives;
 
 public static class AssetTransformer
 {
-    public static void SetAssetPositionToView(Asset asset)
-    {
-        Vector3 Position = Program.Renderer.Camera.Position + 3 * Program.Renderer.Camera.Forward;
-
-        if (asset is AssetTRIG trig)
-        {
-            trig.PositionX = Position.X;
-            trig.PositionY = Position.Y;
-            trig.PositionZ = Position.Z;
-
-            trig.MinimumX = Position.X;
-            trig.MinimumY = Position.Y;
-            trig.MinimumZ = Position.Z;
-        }
-        else if (asset is AssetCAM cam)
-        {
-            cam.SetPosition(Program.Renderer.Camera.Position);
-            cam.SetNormalizedForward(Program.Renderer.Camera.Forward);
-            cam.SetNormalizedUp(Program.Renderer.Camera.Up);
-            cam.SetNormalizedLeft(Program.Renderer.Camera.Right);
-            cam.CalculateTransformation(Program.Renderer);
-        }
-        else if (asset is IClickableAsset ir)
-        {
-            ir.PositionX = Position.X;
-            ir.PositionY = Position.Y;
-            ir.PositionZ = Position.Z;
-        }
-    }
-
     public static void SetAssetPositionsPreserveRelative(IEnumerable<IClickableAsset> assets, Vector3 position)
     {
         if (assets == null || !assets.Any())
             return;
 
+        assets = assets.ToList();
+
         Vector3 center = Vector3.Zero;
 
         foreach (var ca in assets)
             center += new Vector3(ca.PositionX, ca.PositionY, ca.PositionZ);
-                
+        
         center /= assets.Count();
 
         if (assets.Count() > 1 && Vector3.Distance(center, Vector3.Zero) < 0.001f)
