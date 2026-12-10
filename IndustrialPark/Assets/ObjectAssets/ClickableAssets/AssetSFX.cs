@@ -30,9 +30,9 @@ namespace IndustrialPark.Assets
             "Has link which receives Done", // 0800
             "Pending Play" // 1000
             );
-        [Category(categoryName)]
+        [Category(categoryName), Description("Multiplied by MinFrequency to determine the playback frequency.")]
         public short Frequency { get; set; }
-        [Category(categoryName)]
+        [Category(categoryName), Description("Multiplied by Frequency to determine the playback frequency.")]
         public AssetSingle MinFrequency { get; set; }
         [Category(categoryName), ValidReferenceRequired]
         public AssetID Sound { get; set; }
@@ -64,14 +64,14 @@ namespace IndustrialPark.Assets
             set => _position.Z = value;
         }
         private float _radius;
-        [Category(categoryName), Description("Radius is used when Play in 3D is on, with regards to position or attach position.")]
+        [Category(categoryName), Description("Radius used for 3D sound, measured from the position or attached entity.")]
         public AssetSingle InnerRadius
         {
             get => _radius;
             set => _radius = value;
         }
         private float _radius2;
-        [Category(categoryName), Description("Radius is used when Play in 3D is on, with regards to position or attach position.")]
+        [Category(categoryName), Description("Radius is used when Play in 3D is on. Outer radius is unused in Scooby.")]
         public AssetSingle OuterRadius
         {
             get => _radius2;
@@ -252,7 +252,7 @@ namespace IndustrialPark.Assets
         {
             renderer.DrawSphere(boundingSphere, isSelected, renderer.sfxColor);
 
-            if (isSelected)
+            if (isSelected && game != Game.Scooby)
                 renderer.DrawSphere(boundingSphere2, false, renderer.sfxColor);
         }
 

@@ -35,8 +35,10 @@ namespace IndustrialPark.Assets
             get => (TriggerShape)(byte)TypeFlag;
             set => TypeFlag = (byte)value;
         }
-        [Category(categoryName)]
-        public FlagBitmask TriggerFlags { get; set; } = IntFlagsDescriptor();
+        [Category(categoryName), Description("Bit 0 restricts player enter and exit events according to the Direction vector.")]
+        public FlagBitmask TriggerFlags { get; set; } = IntFlagsDescriptor(
+            "Restrict Events by Direction"
+        );
 
         private Vector3 _minimum;
         private Vector3 _maximum;
@@ -130,11 +132,11 @@ namespace IndustrialPark.Assets
         public AssetSingle Position3Y { get; set; }
         [Category(categoryName)]
         public AssetSingle Position3Z { get; set; }
-        [Category(categoryName)]
+        [Category(categoryName), Description("Used with trigger flag 0 to filter player enter and exit events based on the player's facing direction.")]
         public AssetSingle DirectionX { get; set; }
-        [Category(categoryName)]
+        [Category(categoryName), Description("Used with trigger flag 0 to filter player enter and exit events based on the player's facing direction.")]
         public AssetSingle DirectionY { get; set; }
-        [Category(categoryName)]
+        [Category(categoryName), Description("Used with trigger flag 0 to filter player enter and exit events based on the player's facing direction.")]
         public AssetSingle DirectionZ { get; set; }
 
         public AssetTRIG(string assetName, Vector3 position, AssetTemplate template) : base(assetName, AssetType.Trigger, BaseAssetType.Trigger, position)

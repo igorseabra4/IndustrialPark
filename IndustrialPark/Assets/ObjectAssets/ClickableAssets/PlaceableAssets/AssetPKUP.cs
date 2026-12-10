@@ -25,7 +25,7 @@ namespace IndustrialPark.Assets
         [Category(categoryName)]
         public AssetByte Shape { get => TypeFlag; set => TypeFlag = value; }
 
-        [Category(categoryName), IgnoreReferenceDisplay]
+        [Category(categoryName), IgnoreReferenceDisplay, Description("Identifies an entry in the game's pickup table, which supplies the pickup type, model and animation.")]
         public AssetID PickReferenceID { get; set; }
 
         [Category(categoryName)]
@@ -38,7 +38,7 @@ namespace IndustrialPark.Assets
         [Category(categoryName)]
         public EPickupFlags PickupFlags { get; set; }
 
-        [Category(categoryName)]
+        [Category(categoryName), Description("In Scooby, this value is used as a warp point index or a snack gate value for the corresponding pickup types.")]
         public short PickupValue { get; set; }
 
         public static bool persistentShinies = true;

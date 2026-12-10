@@ -8,13 +8,17 @@ namespace IndustrialPark.Assets
     public enum VillainType
     {
         Bat = 0x00,
+        BlackKnightStandard = 0x01,
         Geronimo = 0x02,
         Creeper = 0x03,
         SeaCreature = 0x04,
         Gargoyle = 0x05,
         Ghost = 0x06,
         GhostDiver = 0x07,
+        GreenGhostStandard = 0x08,
         HeadlessSpecter = 0x09,
+        Phantom = 0x0A,
+        RedbeardStandard = 0x0B,
         FunlandRobot = 0x0C,
         Scarecrow = 0x0D,
         Shark = 0x0E,
@@ -28,12 +32,19 @@ namespace IndustrialPark.Assets
         Rat = 0x16,
         FlyingFish = 0x17,
         Spider = 0x18,
+        Hand = 0x19,
         KillerPlant = 0x1A,
+        Bird = 0x1B,
         Shaggy0 = 0x1C,
         Shaggy1 = 0x1D,
+        Shaggy2 = 0x1E,
+        Shaggy3 = 0x1F,
         Shaggy4 = 0x20,
         Shaggy5 = 0x21,
+        Shaggy6 = 0x22,
+        Shaggy7 = 0x23,
         Shaggy8 = 0x24,
+        Shaggy9 = 0x25,
         Fred = 0x26,
         Daphne = 0x27,
         Velma = 0x28,
@@ -44,7 +55,16 @@ namespace IndustrialPark.Assets
         GhostOfCaptainMoody = 0x2D,
         Caveman = 0x2E,
         Holly = 0x2F,
-        Groundskeeper = 0x30
+        Groundskeeper = 0x30,
+        Professor = 0x31
+    }
+
+    public enum VillainBehaviorState
+    {
+        Prebirth = 0,
+        Default = 1,
+        Sleeping = 2,
+        Ambush = 3
     }
 
     public class AssetNPC : EntityAsset
@@ -58,51 +78,60 @@ namespace IndustrialPark.Assets
             set => TypeFlag = (byte)value;
         }
         private float _activateRadius;
-        [Category(categoryName)]
+        [Category(categoryName), Description("Maximum distance at which the villain can detect the player, subject to the detection height and field of view.")]
         public AssetSingle ActivateRadius
         {
             get => _activateRadius;
             set => _activateRadius = value;
         }
-        [Category(categoryName)]
+        [Category(categoryName), Description("Player detection field of view, in degrees.")]
         public AssetSingle ActivateFOV { get; set; }
-        [Category(categoryName)]
+        [Category(categoryName), Description("Height of the player detection region.")]
         public AssetSingle DetectHeight { get; set; }
-        [Category(categoryName)]
+        [Category(categoryName), Description("Vertical offset of the center of the detection region.")]
         public AssetSingle DetectHeightOffset { get; set; }
-        [Category(categoryName)]
+        [Category(categoryName), Description("Normal movement speed.")]
         public AssetSingle SpeedMovement { get; set; }
-        [Category(categoryName)]
+        [Category(categoryName), Description("Speed while pursuing the player.")]
         public AssetSingle SpeedPursue { get; set; }
-        [Category(categoryName)]
+        [Category(categoryName), Description("Turning speed, in degrees per second.")]
         public AssetSingle SpeedTurn { get; set; }
-        [Category(categoryName)]
+        [Category(categoryName), Description("Pursuit distance from the villain's pursuit anchor when an anchor is active.")]
         public AssetSingle PursuitRange { get; set; }
-        [Category(categoryName)]
+        [Category(categoryName), Description("Duration of the dazed state, in seconds.")]
         public short DurDazedState { get; set; }
-        [Category(categoryName)]
+        [Category(categoryName), Description("Duration of the gloating or taunting state, in seconds.")]
         public short DurGloatState { get; set; }
-        [Category(categoryName)]
+        [Category(categoryName), Description("Duration of the gummed state, in seconds.")]
         public short DurGummedState { get; set; }
-        [Category(categoryName)]
+        [Category(categoryName), Description("Duration of the bubbled state, in seconds.")]
         public short DurBubbleState { get; set; }
         [Category(categoryName)]
         public byte Hitpoints { get; set; }
+        [Category(categoryName), Description("Starting behavior.")]
+        public VillainBehaviorState BehaviorState { get; set; }
         [Category(categoryName)]
-        public byte BehaviorState { get; set; }
-        [Category(categoryName)]
-        public FlagBitmask Flags { get; set; } = IntFlagsDescriptor();
+        public FlagBitmask Flags { get; set; } = IntFlagsDescriptor(
+            "Allow patrol",
+            "Allow guard",
+            "Allow detection",
+            "Allow chase",
+            "Allow attack",
+            null,
+            null,
+            "Prefer bullseye for lob",
+            "Ignore line of sight");
         [Category(categoryName)]
         public AssetSingle LobSpeed { get; set; }
-        [Category(categoryName)]
+        [Category(categoryName), Description("Delay between projectile salvos, in seconds.")]
         public AssetSingle LobDurReload { get; set; }
         [Category(categoryName)]
         public AssetSingle LobRange { get; set; }
-        [Category(categoryName)]
+        [Category(categoryName), Description("Number of projectiles in a salvo.")]
         public int LobSalvo { get; set; }
-        [Category(categoryName)]
+        [Category(categoryName), Description("Stored projectile type ID. The Scooby game code selects projectile types from the villain subtype instead.")]
         public AssetID ProjectileType { get; set; }
-        [Category(categoryName)]
+        [Category(categoryName), Description("Stored bullseye move point ID.")]
         public AssetID Bullseye_MovePoint { get; set; }
         [Category(categoryName)]
         public AssetSingle LobArcness { get; set; }
@@ -112,13 +141,13 @@ namespace IndustrialPark.Assets
         public AssetSingle ExtenderRange { get; set; }
         [Category(categoryName)]
         public AssetSingle ExtenderWidth { get; set; }
-        [Category(categoryName)]
+        [Category(categoryName), Description("Duration of an extender attack, in seconds.")]
         public AssetSingle ExtenderDuration { get; set; }
         [Category(categoryName)]
         public AssetSingle ExtenderRate { get; set; }
-        [Category(categoryName)]
+        [Category(categoryName), Description("Delay between extender attacks, in seconds.")]
         public AssetSingle ExtenderReloadTime { get; set; }
-        [Category(categoryName)]
+        [Category(categoryName), Description("First move point in the villain's navigation path.")]
         public AssetID MovePoint { get; set; }
         [Category(categoryName)]
         public AssetID Path { get; set; }
@@ -145,7 +174,7 @@ namespace IndustrialPark.Assets
             DurGummedState = 5;
             DurBubbleState = 5;
             Hitpoints = 1;
-            BehaviorState = 1;
+            BehaviorState = VillainBehaviorState.Default;
             unchecked
             {
                 Flags.FlagValueInt = (uint)((1 << 0) | (1 << 1) | (1 << 2) | (1 << 3) | (1 << 4) | (1 << 5) | (1 << 6) | (1 << 31));
@@ -304,7 +333,7 @@ namespace IndustrialPark.Assets
             DurGummedState = reader.ReadInt16();
             DurBubbleState = reader.ReadInt16();
             Hitpoints = reader.ReadByte();
-            BehaviorState = reader.ReadByte();
+            BehaviorState = (VillainBehaviorState)reader.ReadByte();
             reader.ReadInt16();
             Flags.FlagValueInt = reader.ReadUInt32();
             LobSpeed = reader.ReadSingle();
@@ -342,7 +371,7 @@ namespace IndustrialPark.Assets
             writer.Write(DurGummedState);
             writer.Write(DurBubbleState);
             writer.Write(Hitpoints);
-            writer.Write(BehaviorState);
+            writer.Write((byte)BehaviorState);
             writer.Write((short)0);
             writer.Write(Flags.FlagValueInt);
             writer.Write(LobSpeed);
@@ -374,7 +403,7 @@ namespace IndustrialPark.Assets
             Vector4 Color = _color;
             Color.W = Color.W == 0f ? 1f : Color.W;
 
-            if ((renderer.Assets.GetFromRenderingDictionary(_model) is IAssetWithModel value))
+            if (renderer.Assets.GetFromRenderingDictionary(_model) is IAssetWithModel value)
                 value.Draw(renderer, LocalWorld(), Color, UvAnimOffset, isSelected);
             else
                 renderer.DrawCube(LocalWorld(), isSelected);

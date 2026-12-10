@@ -327,7 +327,7 @@ namespace IndustrialPark.Assets
             }
         }
 
-        [Category(catName), DisplayName("Conditional (Hash)"), IgnoreVerification]
+        [Category(catName), DisplayName("Conditional (Hash)"), IgnoreVerification, IgnoreReferenceDisplay]
         public AssetID ConditionalVariable_Hash { get; set; }
         [Category(catName), DisplayName("Conditional (Scooby)")]
         public ConditionalVariableScooby Conditional_Scooby

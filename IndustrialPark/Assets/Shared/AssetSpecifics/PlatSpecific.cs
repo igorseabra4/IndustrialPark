@@ -224,6 +224,7 @@ namespace IndustrialPark.Assets
             set => MaxTilt_Rad = MathUtil.DegreesToRadians(value);
         }
         public AssetSingle InverseMass { get; set; }
+        public AssetID UnknownRotuOnly { get; set; }
 
         public PlatSpecific_TeeterTotter(Game game) : base(game) { }
         public PlatSpecific_TeeterTotter(EndianBinaryReader reader, Game game) : base(game)
@@ -231,6 +232,8 @@ namespace IndustrialPark.Assets
             InitialTilt_Rad = reader.ReadSingle();
             MaxTilt_Rad = reader.ReadSingle();
             InverseMass = reader.ReadSingle();
+            if (game >= Game.ROTU)
+                UnknownRotuOnly = reader.ReadUInt32();
         }
 
         public override void Serialize(EndianBinaryWriter writer)
@@ -238,6 +241,15 @@ namespace IndustrialPark.Assets
             writer.Write(InitialTilt_Rad);
             writer.Write(MaxTilt_Rad);
             writer.Write(InverseMass);
+            if (game >= Game.ROTU)
+                writer.Write(UnknownRotuOnly);
+        }
+
+        public override void SetDynamicProperties(DynamicTypeDescriptor dt)
+        {
+            if (game < Game.ROTU)
+                dt.RemoveProperty("UnknownRotuOnly");
+            base.SetDynamicProperties(dt);
         }
     }
 
