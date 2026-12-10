@@ -231,8 +231,10 @@ namespace IndustrialPark.Assets
             EndPose = -1;
         }
 
-        public AnimationFile(EndianBinaryReader reader)
+        public AnimationFile(EndianBinaryReader reader, Game game)
         {
+            _game = game;
+
             FileFlags.FlagValueInt = reader.ReadUInt32();
             Duration = reader.ReadSingle();
             TimeOffset = reader.ReadSingle();
@@ -368,22 +370,30 @@ namespace IndustrialPark.Assets
         public static uint Size => 0x8;
         public AssetID ID { get; set; }
         public AssetByte Count { get; set; }
+        public byte[] Padding
+        {
+            get;
+            set
+            {
+                if (value.Length != 3)
+                    throw new ArgumentException("Padding must be 3 bytes long.");
+                field = value;
+            }
+        } = new byte[3];
 
         public zAnimFxSoundGroup() { }
         public zAnimFxSoundGroup(EndianBinaryReader reader)
         {
             ID = reader.ReadUInt32();
             Count = reader.ReadByte();
-            reader.BaseStream.Position += 3;
+            Padding = reader.ReadBytes(3);
         }
 
         public override void Serialize(EndianBinaryWriter writer)
         {
             writer.Write(ID);
             writer.Write(Count);
-            writer.Write((byte)0xCC);
-            writer.Write((byte)0xCC);
-            writer.Write((byte)0xCC);
+            writer.Write(Padding);
         }
     }
 
@@ -458,6 +468,8 @@ namespace IndustrialPark.Assets
 
         public AssetByte Probability { get; set; }
 
+        public AssetByte Padding { get; set; }
+
         [DisplayName("UserData")]
         public zAnimFxSound UserDataBFBB { get; set; }
 
@@ -490,7 +502,7 @@ namespace IndustrialPark.Assets
                 Flags_TSSM.FlagValueByte = reader.ReadByte();
                 EffectType_TSSM = reader.ReadByte();
                 Probability = reader.ReadByte();
-                reader.ReadByte();
+                Padding = reader.ReadByte();
                 UserDataTSSM = new zAnimFxSoundGroup(reader);
             }
         }
@@ -514,7 +526,7 @@ namespace IndustrialPark.Assets
                 writer.Write(Flags_TSSM.FlagValueByte);
                 writer.Write(EffectType_TSSM);
                 writer.Write(Probability);
-                writer.Write((byte)0xCC);
+                writer.Write(Padding);
                 UserDataTSSM.Serialize(writer);
             }
         }
@@ -589,7 +601,7 @@ namespace IndustrialPark.Assets
 
             AnimationFiles = new AnimationFile[numFiles];
             for (int i = 0; i < AnimationFiles.Length; i++)
-                AnimationFiles[i] = new AnimationFile(reader);
+                AnimationFiles[i] = new AnimationFile(reader, game);
 
             AnimationStates = new AnimationState[numStates];
             for (int i = 0; i < AnimationStates.Length; i++)
