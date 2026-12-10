@@ -18,7 +18,7 @@ namespace IndustrialPark.Assets
         public FlagBitmask Flags { get; set; } = ShortFlagsDescriptor(
             "Unknown 0001",
             "Play in 3D", // 0002
-            "adds sound flag 0x100",
+            "Requests looping for streamed audio", // 0004
             "Use Attach", // 0008
             "Unknown 0010",
             "Unknown 0020",
