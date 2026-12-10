@@ -16,7 +16,7 @@ namespace IndustrialPark.Assets
 
         protected float _yaw;
         [Category(dynaCategoryName)]
-        public AssetSingle Yaw
+        public virtual AssetSingle Yaw
         {
             get => (inRadians) ? MathUtil.RadiansToDegrees(_yaw) : _yaw;
             set
@@ -30,7 +30,7 @@ namespace IndustrialPark.Assets
 
         protected float _pitch;
         [Category(dynaCategoryName)]
-        public AssetSingle Pitch
+        public virtual AssetSingle Pitch
         {
             get => (inRadians) ? MathUtil.RadiansToDegrees(_pitch) : _pitch;
             set
@@ -44,7 +44,7 @@ namespace IndustrialPark.Assets
 
         protected float _roll;
         [Category(dynaCategoryName)]
-        public AssetSingle Roll
+        public virtual AssetSingle Roll
         {
             get => (inRadians) ? MathUtil.RadiansToDegrees(_roll) : _roll;
             set

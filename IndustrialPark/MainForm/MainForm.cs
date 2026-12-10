@@ -1593,6 +1593,10 @@ public partial class MainForm : Form
         { AssetType.EnemySwarmOwl, typeof(DynaEnemyRATSSwarmOwl) },
         { AssetType.EnemyThief, typeof(DynaEnemyRATSThief) },
         { AssetType.EnemyWaiter, typeof(DynaEnemyRATSWaiter) },
+
+        { AssetType.BossBrain, typeof(DynaEffectBossBrain) },
+        { AssetType.FreezableObject, typeof(DynaGObjectFreezableObject) },
+        { AssetType.InteractionSwitchLever, typeof(DynaInteractionSwitchLever) },
     };
 
     private ToolStripMenuItem[] assetViewToolStripMenuItems;

@@ -311,7 +311,13 @@ public static class AssetService
             DynaType.Enemy__IN2__RobotTank => new DynaEnemyIN2RobotTank(AHDR, reader),
             DynaType.Enemy__IN2__Scientist => new DynaEnemyIN2Scientist(AHDR, reader),
             DynaType.Enemy__IN2__Shooter => new DynaEnemyIN2Shooter(AHDR, reader),
-            DynaType.effect__RumbleBoxEmitter or DynaType.effect__Waterhose or DynaType.Enemy__SB or DynaType.camera__transition_path or DynaType.effect__BossBrain or DynaType.game_object__FreezableObject or DynaType.Carrying_CarryableObject or DynaType.interaction__IceBridge or DynaType.interaction__SwitchLever or DynaType.Unknown_EBC04E7B => new DynaGeneric(AHDR, type, reader),
+
+            DynaType.effect__BossBrain => new DynaEffectBossBrain(AHDR, reader),
+            DynaType.game_object__FreezableObject => new DynaGObjectFreezableObject(AHDR, reader),
+            DynaType.interaction__IceBridge => new DynaInteractionIceBridge(AHDR, reader),
+            DynaType.interaction__SwitchLever => new DynaInteractionSwitchLever(AHDR, reader),
+
+            DynaType.effect__RumbleBoxEmitter or DynaType.effect__Waterhose or DynaType.Enemy__SB or DynaType.camera__transition_path or DynaType.Carrying_CarryableObject or DynaType.Unknown_EBC04E7B => new DynaGeneric(AHDR, type, reader),
             _ => throw new Exception("Unknown DYNA type: " + type.ToString("X8")),
         };
     }
