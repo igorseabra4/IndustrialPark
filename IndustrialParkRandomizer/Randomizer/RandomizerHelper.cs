@@ -110,7 +110,7 @@ namespace IndustrialPark.Randomizer
             _ => [],
         };
 
-        public static HashSet<string> scoobySkipPlats = ["l013", "c007", "f010"];
+        public static HashSet<string> scoobySkipPlats = ["l013", "l017", "c007", "f010"];
 
         public static string[] GetMarkerNamesScooby(string levelName) => levelName.ToLower() switch
         {

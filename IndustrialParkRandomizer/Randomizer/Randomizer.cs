@@ -363,8 +363,6 @@ namespace IndustrialPark.Randomizer
                 {
                     if (settings.Hedge1_UnlockGate)
                         hip.Hedge1_UnlockGate();
-                    if (settings.Redbeard_Softlock)
-                        hip.AddWarpGateToRedbeard();
                     if (settings.Wreck1_Softlock)
                         hip.Wreck1_Softlock();
                     if (settings.Aghast1_PlungersWork)
@@ -381,6 +379,8 @@ namespace IndustrialPark.Randomizer
 
                     if (settings.DontLookDown_Softlock)
                         hip.AddWarpGateToDontLookDown2();
+                    if (settings.Redbeard_Softlock)
+                        hip.AddWarpGateToRedbeard();
                 }
 
                 hip.Randomize(settings);
