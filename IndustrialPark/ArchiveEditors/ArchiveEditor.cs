@@ -62,6 +62,8 @@ public partial class ArchiveEditor : OwnerFocusForm
     public ArchiveEditor(string filePath, Platform scoobyPlatform)
     {
         InitializeComponent();
+        statusStrip1.LayoutCompleted += (sender, e) => UpdateFilePathStatus();
+        UpdateFilePathStatus();
 
         ArchiveStateChanged += HandleArchiveStateChanged;
 
@@ -93,6 +95,9 @@ public partial class ArchiveEditor : OwnerFocusForm
 
         SetDockedMenuItemsVisibility(false);
     }
+
+    private void UpdateFilePathStatus() =>
+        StatusPathText.Set(toolStripStatusLabelCurrentFilename, "File: ", archive?.CurrentFilePath);
 
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
@@ -1366,7 +1371,7 @@ public partial class ArchiveEditor : OwnerFocusForm
 
             ArchiveSubscriptions();
 
-            toolStripStatusLabelCurrentFilename.Text = "File: " + fileName;
+            UpdateFilePathStatus();
             Text = Path.GetFileName(fileName);
 
             SetMenuItemsEnabled();
@@ -1424,7 +1429,7 @@ public partial class ArchiveEditor : OwnerFocusForm
             Text = Path.GetFileName(saveFileDialog.FileName);
             Program.MainForm.SetToolStripItemName(this, Text);
             Program.MainForm.SetRecentOpenedArchives(saveFileDialog.FileName);
-            toolStripStatusLabelCurrentFilename.Text = "File: " + saveFileDialog.FileName;
+            UpdateFilePathStatus();
             _updateFilesizeStatusBarItem();
             return true;
         }
@@ -1486,6 +1491,7 @@ public partial class ArchiveEditor : OwnerFocusForm
 
         archive.Dispose();
         archive = null;
+        UpdateFilePathStatus();
         Program.ArchiveManager.NotifyAssetReferencesChanged();
         progressBar?.Close();
     }

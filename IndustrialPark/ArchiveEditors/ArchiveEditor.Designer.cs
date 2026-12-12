@@ -508,11 +508,14 @@
             statusStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { toolStripStatusLabelCurrentFilename, toolStripStatusLabel1, toolStripStatusLabelSelectionCount, toolStripStatusLabel2, toolStripStatusLabelFileSize });
             resources.ApplyResources(statusStrip1, "statusStrip1");
             statusStrip1.Name = "statusStrip1";
+            statusStrip1.ShowItemToolTips = true;
             // 
             // toolStripStatusLabelCurrentFilename
             // 
             toolStripStatusLabelCurrentFilename.Name = "toolStripStatusLabelCurrentFilename";
             resources.ApplyResources(toolStripStatusLabelCurrentFilename, "toolStripStatusLabelCurrentFilename");
+            toolStripStatusLabelCurrentFilename.Spring = true;
+            toolStripStatusLabelCurrentFilename.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // toolStripStatusLabel1
             // 

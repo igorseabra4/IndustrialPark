@@ -1156,6 +1156,7 @@ namespace IndustrialPark
             statusStrip1.Size = new System.Drawing.Size(1264, 22);
             statusStrip1.TabIndex = 3;
             statusStrip1.Text = "statusStrip1";
+            statusStrip1.ShowItemToolTips = true;
             // 
             // toolStripStatusLabelMain
             // 
@@ -1198,6 +1199,8 @@ namespace IndustrialPark
             // 
             toolStripStatusLabelProject.Name = "toolStripStatusLabelProject";
             toolStripStatusLabelProject.Size = new System.Drawing.Size(72, 17);
+            toolStripStatusLabelProject.Spring = true;
+            toolStripStatusLabelProject.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             toolStripStatusLabelProject.Text = "ProjectLabel";
             // 
             // renderPanel

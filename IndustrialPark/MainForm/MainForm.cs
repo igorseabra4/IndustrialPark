@@ -40,6 +40,8 @@ public partial class MainForm : Form
         StartPosition = FormStartPosition.CenterScreen;
         this.settings = settings;
         InitializeComponent();
+        statusStrip1.LayoutCompleted += (sender, e) => SetProjectToolStripStatusLabel();
+        SetProjectToolStripStatusLabel();
         InitAdvancedDocking();
 
         SetUiAssetsVisibility(false);
@@ -1343,7 +1345,7 @@ public partial class MainForm : Form
 
     private void SetProjectToolStripStatusLabel()
     {
-        toolStripStatusLabelProject.Text = "Project: " + (currentProjectPath ?? "None");
+        StatusPathText.Set(toolStripStatusLabelProject, "Project: ", currentProjectPath);
     }
 
     public ArchiveEditor AddArchiveEditor(string filePath = null, Platform scoobyPlatform = Platform.Unknown, bool show = true, bool recalculateMatrices = true)
