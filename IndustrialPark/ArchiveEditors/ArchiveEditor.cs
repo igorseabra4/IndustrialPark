@@ -429,9 +429,28 @@ public partial class ArchiveEditor : OwnerFocusForm
 
         if (openFile.ShowDialog() == DialogResult.OK)
         {
+            var imports = new List<HipFile>();
+            foreach (var fileName in openFile.FileNames)
+            {
+                var extension = Path.GetExtension(fileName);
+                if (extension.Equals(".hip", StringComparison.OrdinalIgnoreCase) || extension.Equals(".hop", StringComparison.OrdinalIgnoreCase))
+                    imports.Add(HipFile.FromPath(fileName));
+                else if (extension.Equals(".ini", StringComparison.OrdinalIgnoreCase))
+                    imports.Add(HipFile.FromINI(fileName));
+                else
+                {
+                    MessageBox.Show("Invalid file: " + fileName);
+                    return;
+                }
+            }
+
+            if (!ConfirmAssetTypes(imports.SelectMany(hip => hip.DICT.ATOC.AHDRList).Select(ahdr => ahdr.assetType)))
+                return;
+
             Enabled = false;
             BeginTransaction();
-            archive.Transformer.ImportHip(openFile.FileNames, overwriteAssetsOnImportToolStripMenuItem.Checked);
+            foreach (var hip in imports)
+                archive.Transformer.ImportHip(hip, overwriteAssetsOnImportToolStripMenuItem.Checked);
             EndTransaction();
             OnEditorUpdate();
             Enabled = true;
@@ -447,13 +466,13 @@ public partial class ArchiveEditor : OwnerFocusForm
 
     private void importTexturesToolStripMenuItem_Click(object sender, EventArgs e)
     {
-        var layerIndex = SelectedLayerIndex;
-        bool newLayerCreated = false;
-        if (!archive.AutoLayers && archive.GetLayerTypeGeneric(layerIndex) is not (LayerType.TEXTURE or LayerType.TEXTURE_STRM))
-        {
-            layerIndex = archive.CreateNewTextureLayer();
-            newLayerCreated = true;
-        }
+            var layerIndex = SelectedLayerIndex;
+            bool newLayerCreated = false;
+            if (!archive.AutoLayers && archive.GetLayerTypeGeneric(layerIndex) is not (LayerType.TEXTURE or LayerType.TEXTURE_STRM))
+            {
+                layerIndex = archive.CreateNewTextureLayer();
+                newLayerCreated = true;
+            }
 
         Enabled = false;
         var (AHDRs, overwrite) = ImportTextures.GetAssets(archive.Game, archive.Platform);
@@ -618,7 +637,7 @@ public partial class ArchiveEditor : OwnerFocusForm
     {
         (List<Section_AHDR> AHDRs, bool overwrite) = ArchiveEditors.AddMultipleAssets.GetAssets(archive.Game, archive.Platform);
 
-        if (AHDRs != null)
+        if (AHDRs != null && ConfirmAssetTypes(AHDRs.Select(ahdr => ahdr.assetType)))
         {
             BeginTransaction();
             var assets = archive.ImportAssets(AHDRs, SelectedLayerIndex, overwrite);
@@ -925,6 +944,9 @@ public partial class ArchiveEditor : OwnerFocusForm
                 else if (result == DialogResult.Cancel)
                     return;
             }
+
+            if (!ConfirmAssetTypes([AHDR.assetType]))
+                return;
 
             var asset = AssetService.ConvertHeaderToAsset(AHDR, true, out _);
 
@@ -2003,16 +2025,60 @@ public partial class ArchiveEditor : OwnerFocusForm
         AddMultipleAssets(assets, overwrite);
     }
 
-    private void AddMultipleAssets(IEnumerable<Asset> assets, bool replaceExisting = false)
+    private bool ConfirmAssetTypes(IEnumerable<AssetType> types)
     {
+        var warning = GetAssetTypeWarning(archive.Game, types);
+        return warning == null || System.Windows.Forms.MessageBox.Show(this, warning + "\n\nDo you want to proceed anyway?", "Asset type compatibility",
+            MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes;
+    }
+
+    internal static string GetAssetTypeWarning(Game game, IEnumerable<AssetType> types)
+    {
+        var typeList = types.Distinct().ToList();
+        if (typeList.Count == 0)
+            return null;
+
+        var unsupported = typeList.Where(type => AssetTypes.IsSupported(game, type) == false).OrderBy(type => type.ToString()).ToList();
+        var warnings = new List<string>();
+
+        if (unsupported.Count != 0)
+        {
+            var gameName = game == Game.Incredibles ? "SpongeBob Movie or The Incredibles" : game.ToString();
+            warnings.Add($"The following asset types are not known to be supported by {gameName}:\n{string.Join(", ", unsupported)}");
+        }
+
+        //if (game == Game.Incredibles)
+        //{
+        //    var movieOnly = typeList.Where(type => AssetTypes.MovieAssetTypes.Contains(type) && !AssetTypes.IncrediblesAssetTypes.Contains(type)).OrderBy(type => type.ToString()).ToList();
+        //    var incrediblesOnly = typeList.Where(type => AssetTypes.IncrediblesAssetTypes.Contains(type) && !AssetTypes.MovieAssetTypes.Contains(type)).OrderBy(type => type.ToString()).ToList();
+        //    if (movieOnly.Count != 0 || incrediblesOnly.Count != 0)
+        //    {
+        //        warnings.Add("The following asset types are title-specific:");
+        //        if (movieOnly.Count != 0)
+        //            warnings.Add($"Known only to SpongeBob Movie: {string.Join(", ", movieOnly)}");
+        //        if (incrediblesOnly.Count != 0)
+        //            warnings.Add($"Known only to The Incredibles: {string.Join(", ", incrediblesOnly)}");
+        //    }
+        //}
+
+        return warnings.Count == 0 ? null : string.Join("\n\n", warnings);
+    }
+
+    private bool AddMultipleAssets(IEnumerable<Asset> assets, bool replaceExisting = false)
+    {
+        var assetList = assets.ToList();
+        if (!ConfirmAssetTypes(assetList.Select(asset => asset.assetType)))
+            return false;
+
         BeginTransaction();
 
-        var result = archive.AddMultipleAssets(assets, SelectedLayerIndex, replaceExisting);
+        var result = archive.AddMultipleAssets(assetList, SelectedLayerIndex, replaceExisting);
 
         EndTransaction();
 
         SetSelectedAssets(result);
         skipNextArchiveSelectionRefresh = result.Count != 0;
+        return true;
     }
 
     public void RemoveAssets(IEnumerable<uint> assetIDs)
@@ -2056,6 +2122,9 @@ public partial class ArchiveEditor : OwnerFocusForm
                 if (AHDR == null)
                     return null;
             }
+
+            if (AHDR.assetType != asset.assetType && !ConfirmAssetTypes([AHDR.assetType]))
+                return null;
 
             BeginTransaction();
 
@@ -2355,10 +2424,9 @@ public partial class ArchiveEditor : OwnerFocusForm
         }
 
         var assets = GenerateTemplateForArchive(template, position);
-        if (assets == null)
+        if (assets == null || !AddMultipleAssets(assets))
             return null;
 
-        AddMultipleAssets(assets);
         return assets;
     }
 

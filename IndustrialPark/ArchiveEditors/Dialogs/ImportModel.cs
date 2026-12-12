@@ -15,7 +15,7 @@ public partial class ImportModel : Form
 {
     public static ImportModelResult GetImportData(Game game, Platform platform)
     {
-        using ImportModel a = new ImportModel(platform, AssetType.Null);
+        using ImportModel a = new ImportModel(game, platform, AssetType.Null);
         if (a.ShowDialog() != DialogResult.OK || a.filePaths == null || !a.filePaths.Any())
             return null;
 
@@ -105,7 +105,7 @@ public partial class ImportModel : Form
 
     public static byte[] GetSingleModel(Game game, Platform platform, AssetType assetType)
     {
-        using ImportModel a = new ImportModel(platform, assetType);
+        using ImportModel a = new ImportModel(game, platform, assetType);
         if (a.ShowDialog() != DialogResult.OK || a.filePaths == null || !a.filePaths.Any())
             return null;
 
@@ -139,7 +139,7 @@ public partial class ImportModel : Form
     private Platform platform;
     private AssetType assetType => comboBoxAssetTypes.SelectedItem != null ? (AssetType)comboBoxAssetTypes.SelectedItem : AssetType.Null;
 
-    public ImportModel(Platform platform, AssetType assetType)
+    public ImportModel(Game game, Platform platform, AssetType assetType)
     {
         InitializeComponent();
 
@@ -147,8 +147,10 @@ public partial class ImportModel : Form
         isReplacing = assetType != AssetType.Null;
 
         comboBoxAssetTypes.Items.Add(AssetType.Model);
-        comboBoxAssetTypes.Items.Add(AssetType.JSP);
-        comboBoxAssetTypes.Items.Add(AssetType.BSP);
+        if (game is not Game.Scooby)
+            comboBoxAssetTypes.Items.Add(AssetType.JSP);
+        if (game is Game.Scooby or Game.BFBB)
+            comboBoxAssetTypes.Items.Add(AssetType.BSP);
 
         this.platform = platform;
 
