@@ -96,7 +96,7 @@ public class NavigationMeshSubMesh
     {
     }
 
-    public NavigationMeshSubMesh(EndianBinaryReader reader)
+    public NavigationMeshSubMesh(EndianBinaryReader reader, bool hasRuntimeFlags)
     {
         pointers[0] = reader.ReadUInt32();
         pointers[1] = reader.ReadUInt32();
@@ -110,7 +110,8 @@ public class NavigationMeshSubMesh
         pointers[6] = reader.ReadUInt32();
         objectCount = reader.ReadCount();
         pointers[7] = reader.ReadUInt32();
-        runtimeFlags = reader.ReadUInt32();
+        if (hasRuntimeFlags)
+            runtimeFlags = reader.ReadUInt32();
     }
 
     internal void ReadData(EndianBinaryReader reader, long start, long end, int subMeshCount)
@@ -156,7 +157,7 @@ public class NavigationMeshSubMesh
         LevelTwoRouteExits = reader.ReadBytes(subMeshCount);
     }
 
-    internal void WriteHeader(EndianBinaryWriter writer)
+    internal void WriteHeader(EndianBinaryWriter writer, bool hasRuntimeFlags)
     {
         writer.Write(pointers[0]);
         writer.Write(pointers[1]);
@@ -170,7 +171,8 @@ public class NavigationMeshSubMesh
         writer.Write(pointers[6]);
         writer.Write(Objects.Length);
         writer.Write(pointers[7]);
-        writer.Write(runtimeFlags);
+        if (hasRuntimeFlags)
+            writer.Write(runtimeFlags);
     }
 
     internal void WriteData(EndianBinaryWriter writer, long start, int subMeshCount)
@@ -226,15 +228,17 @@ public class AssetNGMS : BaseAsset, IRenderableAsset, IClickableAsset, IDisposab
 
     private void ReadSubMeshes(EndianBinaryReader reader, long start, long end)
     {
-        reader.RequireBytes(end, 3 * sizeof(int));
+        bool v2 = game > Game.Incredibles;
+        reader.RequireBytes(end, (v2 ? 3 : 2) * sizeof(int));
         int count = reader.ReadCount();
         subMeshesPointer = reader.ReadUInt32();
-        circleListPointer = reader.ReadUInt32();
+        if (v2)
+            circleListPointer = reader.ReadUInt32();
 
-        reader.RequireBytes(end, (long)count * 52);
+        reader.RequireBytes(end, (long)count * (v2 ? 52 : 48));
         SubMeshes = new NavigationMeshSubMesh[count];
         for (int i = 0; i < count; i++)
-            SubMeshes[i] = new NavigationMeshSubMesh(reader);
+            SubMeshes[i] = new NavigationMeshSubMesh(reader, v2);
         foreach (var subMesh in SubMeshes)
             subMesh.ReadData(reader, start, end, count);
         trailingBytes = reader.ReadBytes(checked((int)(end - reader.BaseStream.Position)));
@@ -246,9 +250,11 @@ public class AssetNGMS : BaseAsset, IRenderableAsset, IClickableAsset, IDisposab
         base.Serialize(writer);
         writer.Write(SubMeshes.Length);
         writer.Write(subMeshesPointer);
-        writer.Write(circleListPointer);
+        bool v2 = game > Game.Incredibles;
+        if (v2)
+            writer.Write(circleListPointer);
         foreach (var subMesh in SubMeshes)
-            subMesh.WriteHeader(writer);
+            subMesh.WriteHeader(writer, v2);
         foreach (var subMesh in SubMeshes)
             subMesh.WriteData(writer, start, SubMeshes.Length);
         writer.Write(trailingBytes);
@@ -323,7 +329,7 @@ public class AssetNGMS : BaseAsset, IRenderableAsset, IClickableAsset, IDisposab
         renderer.tintedShader.Apply();
         renderer.device.SetBlendStateAlphaBlend();
         renderer.device.UpdateAllStates();
-        renderer.device.DrawOverlayMesh(mesh, renderer.WireframeWidgets && !renderer.isDrawingSelectionMask);
+        renderer.device.DrawOverlayMesh(mesh, renderer.WireframeWidgets && !renderer.isDrawingSelectionMask && !isSelected);
     }
 
     public float? GetIntersectionPosition(SharpRenderer renderer, Ray ray)

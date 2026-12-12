@@ -113,6 +113,7 @@ public static class AssetService
             AssetType.Conditional => new AssetCOND(AHDR, reader),
             AssetType.Credits => new AssetCRDT(AHDR, reader),
             AssetType.Cutscene => new AssetCSN(AHDR, reader),
+            AssetType.CutsceneTableOfContents => new AssetCTOC(AHDR, reader),
             AssetType.CutsceneManager => new AssetCSNM(AHDR, reader),
             AssetType.Destructible => new AssetDEST(AHDR, reader),
             AssetType.Dispatcher => new AssetDPAT(AHDR, reader),
@@ -179,7 +180,7 @@ public static class AssetService
 
             AssetType.Sound or AssetType.SoundStream => new AssetSound(AHDR),
             AssetType.SlideProperty or AssetType.SceneSettings => new AssetGenericBase(AHDR, reader),
-            AssetType.BinkVideo or AssetType.CutsceneStreamingSound or AssetType.MorphTarget or AssetType.RawImage or AssetType.UIFN or AssetType.CutsceneTableOfContents or AssetType.SoundInfo => new AssetGeneric(AHDR),
+            AssetType.BinkVideo or AssetType.CutsceneStreamingSound or AssetType.MorphTarget or AssetType.RawImage or AssetType.UIFN or AssetType.SoundInfo => new AssetGeneric(AHDR),
             _ => throw new Exception($"Unknown asset type ({AHDR.assetType})"),
         };
     }

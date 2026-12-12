@@ -12,7 +12,8 @@ namespace IndustrialPark.Assets
         public AssetCSN(Section_AHDR AHDR, EndianBinaryReader reader) : base(AHDR)
         {
             reader.ReadUInt32();
-            reader.ReadUInt32();
+            embeddedAssetID = reader.ReadUInt32();
+            embeddedIDFollowsAssetID = embeddedAssetID == assetID;
             uint numData = reader.ReadUInt32();
             uint numTime = reader.ReadUInt32();
             reader.ReadUInt32();
@@ -145,7 +146,7 @@ namespace IndustrialPark.Assets
             writer.BaseStream.Position = 0;
 
             writer.WriteMagic("CTSN");
-            writer.Write(assetID);
+            writer.Write(EmbeddedAssetID);
             writer.Write(CutsceneData.Length);
             writer.Write(TimeChunks.Length);
             writer.Write(maxModel);
@@ -176,6 +177,20 @@ namespace IndustrialPark.Assets
         }
 
         private const string categoryName = "Cutscene";
+
+        private uint embeddedAssetID;
+        private bool embeddedIDFollowsAssetID;
+
+        [Category(categoryName)]
+        public AssetID EmbeddedAssetID
+        {
+            get => embeddedIDFollowsAssetID ? assetID : embeddedAssetID;
+            set
+            {
+                embeddedAssetID = value;
+                embeddedIDFollowsAssetID = embeddedAssetID == assetID;
+            }
+        }
 
         private readonly int _audioTrackCount;
         private CutsceneAudioTrackV1[] _audioTracks;

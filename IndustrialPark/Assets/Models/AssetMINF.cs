@@ -81,14 +81,15 @@ public class MinfReference : GenericAssetDataContainer
 
 public class MinfParam : GenericAssetDataContainer
 {
+    private readonly string originalValue = null;
+    private readonly byte[] originalData = null;
+    private readonly byte originalWordLength = 0;
+
     public AssetID Type_Hex { get; set; }
     public EMinfParamType Type_Enum
     {
-        get => Enum.GetValues(typeof(EMinfParamType)).Cast<EMinfParamType>().DefaultIfEmpty(EMinfParamType.Unknown).FirstOrDefault(p => Type_Hex.Equals((uint)p));
-        set
-        {
-            Type_Hex = (uint)value;
-        }
+        get => Enum.GetValues<EMinfParamType>().Cast<EMinfParamType>().FirstOrDefault(p => Type_Hex.Equals((uint)p), EMinfParamType.Unknown);
+        set => Type_Hex = (uint)value;
     }
     [Description("Value is a string (in this case, representing one or more numbers), but it's not an actual number - so be careful with the formatting! Anything you type will be accepted.")]
     public string Value { get; set; }
@@ -102,14 +103,27 @@ public class MinfParam : GenericAssetDataContainer
     public MinfParam(EndianBinaryReader reader)
     {
         Type_Hex = reader.ReadUInt32();
-        var count = reader.ReadByte();
-        Value = reader.ReadString(count * 4 + 3);
-        Value = Value.Trim('\0');
+        originalWordLength = reader.ReadByte();
+        int length = originalWordLength * 4 + 3;
+        long start = reader.BaseStream.Position;
+        string text = reader.ReadString(length);
+        reader.BaseStream.Position = start;
+        originalData = reader.ReadBytes(length);
+        int terminator = text.IndexOf('\0');
+        Value = terminator < 0 ? text : text[..terminator];
+        originalValue = Value;
     }
 
     public override void Serialize(EndianBinaryWriter writer)
     {
         writer.Write(Type_Hex);
+
+        if (originalData != null && Value == originalValue)
+        {
+            writer.Write(originalWordLength);
+            writer.Write(originalData);
+            return;
+        }
 
         var pDataLen = Value.Length + 2;
         while (pDataLen % 4 != 0)

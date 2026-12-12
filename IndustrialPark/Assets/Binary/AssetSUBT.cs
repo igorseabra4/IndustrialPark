@@ -1,6 +1,4 @@
 using HipHopFile;
-using Newtonsoft.Json.Linq;
-using System;
 using System.Buffers.Binary;
 using System.ComponentModel;
 using System.Drawing.Design;
@@ -80,7 +78,8 @@ public class AssetSUBT : BaseAsset
     {
         reader.endianness = Endianness.Little;
 
-        BaseFlags = BinaryPrimitives.ReverseEndianness(BaseFlags);
+        if (AHDR.Platform.Endianness() == Endianness.Big)
+            BaseFlags = BinaryPrimitives.ReverseEndianness(BaseFlags);
 
         int count = reader.ReadUInt16();
         int stringTableLength = reader.ReadUInt16();
