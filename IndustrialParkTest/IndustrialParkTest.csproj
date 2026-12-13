@@ -11,6 +11,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\IndustrialPark\IndustrialPark.csproj" />
+    <ProjectReference Include="..\Hans\Hans.csproj" />
     <ProjectReference Include="..\Updater\Updater.csproj" />
   </ItemGroup>
   <ItemGroup>

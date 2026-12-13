@@ -847,13 +847,6 @@ public partial class MainForm : Form
             Program.AssetIDGenerator.Show(this);
     }
 
-    private void hansToolStripMenuItem_Click(object sender, EventArgs e)
-    {
-        Program.HansMainForm ??= new SaveFile.HansMainForm();
-        if (!Program.HansMainForm.Visible)
-            Program.HansMainForm.Show(this);
-    }
-
     private void soakToolStripMenuItem_Click(object sender, EventArgs e)
     {
         using var openFolder = new FolderBrowserDialog() { Multiselect = true };

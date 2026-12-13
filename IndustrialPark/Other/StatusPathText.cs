@@ -3,9 +3,9 @@ using System.Windows.Forms;
 
 namespace IndustrialPark;
 
-internal static class StatusPathText
+public static class StatusPathText
 {
-    internal static void Set(ToolStripStatusLabel label, string prefix, string path, string emptyText = "None")
+    public static void Set(ToolStripStatusLabel label, string prefix, string path, string emptyText = "None")
     {
         string value = string.IsNullOrEmpty(path) ? emptyText : path;
         label.ToolTipText = prefix + value;

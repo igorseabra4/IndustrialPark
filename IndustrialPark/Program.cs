@@ -1,6 +1,5 @@
 using IndustrialPark.ArchiveEditors;
 using IndustrialPark.Archives;
-using IndustrialPark.SaveFile;
 using IndustrialPark.Undo;
 using Microsoft.Win32;
 using Newtonsoft.Json;
@@ -31,7 +30,6 @@ public static class Program
     public static UserTemplateManager UserTemplateManager;
     public static UndoBuffer UndoBuffer;
     public static BuildISO BuildISO;
-    public static HansMainForm HansMainForm;
     public static AssetIDGenerator AssetIDGenerator;
 
     public static bool IsDarkMode;

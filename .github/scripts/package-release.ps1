@@ -15,7 +15,7 @@ if ($actualVersion -ne $Version) { throw "Expected version $Version, found $actu
 $stage = Join-Path ([IO.Path]::GetTempPath()) ("IndustrialPark_package_" + [guid]::NewGuid().ToString('N'))
 try {
     New-Item -ItemType Directory -Path $stage | Out-Null
-    foreach ($name in @('IndustrialPark', 'Randomizer', 'Updater')) {
+    foreach ($name in @('IndustrialPark', 'Randomizer', 'Updater', 'Hans')) {
         foreach ($suffix in @('.exe', '.dll', '.deps.json', '.runtimeconfig.json')) {
             Copy-Item -LiteralPath (Join-Path $output "$name$suffix") -Destination $stage
         }

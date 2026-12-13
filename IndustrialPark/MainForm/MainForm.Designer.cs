@@ -152,7 +152,6 @@ namespace IndustrialPark
             viewLogToolStripMenuItem = new ToolStripMenuItem();
             viewUndoBufferToolStripMenuItem = new ToolStripMenuItem();
             toolStripSeparator15 = new ToolStripSeparator();
-            hansToolStripMenuItem = new ToolStripMenuItem();
             assetIDGeneratorToolStripMenuItem = new ToolStripMenuItem();
             soakToolStripMenuItem = new ToolStripMenuItem();
             statusStrip1 = new StatusStrip();
@@ -1090,7 +1089,7 @@ namespace IndustrialPark
             // 
             // helpToolStripMenuItem
             // 
-            helpToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { aboutToolStripMenuItem, toolStripSeparator14, viewLogToolStripMenuItem, viewUndoBufferToolStripMenuItem, toolStripSeparator15, hansToolStripMenuItem, assetIDGeneratorToolStripMenuItem, soakToolStripMenuItem });
+            helpToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { aboutToolStripMenuItem, toolStripSeparator14, viewLogToolStripMenuItem, viewUndoBufferToolStripMenuItem, toolStripSeparator15, assetIDGeneratorToolStripMenuItem, soakToolStripMenuItem });
             helpToolStripMenuItem.Name = "helpToolStripMenuItem";
             helpToolStripMenuItem.Size = new System.Drawing.Size(49, 19);
             helpToolStripMenuItem.Text = "&Other";
@@ -1125,13 +1124,6 @@ namespace IndustrialPark
             // 
             toolStripSeparator15.Name = "toolStripSeparator15";
             toolStripSeparator15.Size = new System.Drawing.Size(188, 6);
-            // 
-            // hansToolStripMenuItem
-            // 
-            hansToolStripMenuItem.Name = "hansToolStripMenuItem";
-            hansToolStripMenuItem.Size = new System.Drawing.Size(191, 22);
-            hansToolStripMenuItem.Text = "Hans (Save File Editor)";
-            hansToolStripMenuItem.Click += hansToolStripMenuItem_Click;
             // 
             // assetIDGeneratorToolStripMenuItem
             // 
@@ -1774,7 +1766,6 @@ namespace IndustrialPark
         private ToolStripMenuItem recentArchivesToolStripMenuItem;
         private ToolStripMenuItem fogToolStripMenuItem;
         private ToolStripMenuItem lightKitToolStripMenuItem;
-        private ToolStripMenuItem hansToolStripMenuItem;
         private ToolStripMenuItem translucentToolStripMenuItem;
         private ToolStripMenuItem themeToolStripMenuItem;
         private ToolStripMenuItem systemDefaultToolStripMenuItem;
