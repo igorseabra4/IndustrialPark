@@ -24,7 +24,7 @@ namespace IndustrialPark.Assets
         PREFX = 11,
         POSTFX = 12,
         PREPARTICLES = 13,
-        POSTPARTICELS = 14,
+        POSTPARTICLES = 14,
         PRENORMAL4 = 15,
         PRENORMAL3 = 16,
         PRENORMAL2 = 17,
@@ -57,7 +57,11 @@ namespace IndustrialPark.Assets
         InverseDestinationAlpha = 0x08,
         DestinationColor = 0x09,
         InverseDestinationColor = 0x0A,
-        SourceAlphaSaturated = 0x0B
+        SourceAlphaSaturated = 0x0B,
+        Unknown12 = 12,
+        Unknown13 = 13,
+        Unknown14 = 14,
+        Unknown15 = 15
     }
 
     public enum PiptPreset
@@ -91,16 +95,46 @@ namespace IndustrialPark.Assets
     {
         Enabled = 0,
         Disabled = 1,
-        ZFirst = 2
+        ZFirst = 2,
+        Unknown = 3
     }
 
-    public class PipeInfo : GenericAssetDataContainer
+    public enum PipePipeline
     {
-        private const string categoryName = "Pipe Info";
+        Default = 0,
+        Cull = 1,
+        Clip = 2,
+        Both = 3,
+        Clone = 4,
+        Unknown5 = 5,
+        Unknown6 = 6,
+        Unknown7 = 7
+    }
+
+    public enum PipeForceOpaque
+    {
+        None = 0,
+        Blend = 1,
+        Always = 2,
+        Unknown = 3
+    }
+
+    public enum PipeMaterialEffect
+    {
+        None = 0,
+        UVAnimation = 1,
+        DualUVAnimation = 2,
+        Unknown = 3
+    }
+
+    public abstract class PipeInfo : GenericAssetDataContainer
+    {
+        protected const string categoryName = "Pipe Info";
+        protected const string categoryNameFlags = "Pipe Info Flags";
 
         [Category(categoryName), ValidReferenceRequired]
         public AssetID Model { get; set; }
-        [Category(categoryName)]
+        [Category(categoryName), Description("Atomic mask, from the last atomic in bit 0 to the first atomic in the highest used bit. 0xFFFFFFFF applies to all atomics.")]
         public FlagBitmask SubObjectBits { get; set; } = IntFlagsDescriptor();
         [Category(categoryName)]
         public uint PipeFlags { get; set; }
@@ -120,193 +154,60 @@ namespace IndustrialPark.Assets
             }
         }
 
-        private const string categoryNameFlags = "Pipe Info Flags";
-
         [Category(categoryNameFlags)]
-        public bool HDR_Brightening
-        {
-            get => ((PipeFlags & 0x00400000) >> 22) != 0;
-            set
-            {
-                PipeFlags &= ~0x00400000u;
-                PipeFlags |= (uint)(value ? 1 : 0) << 22;
-            }
-        }
-
-        [Category(categoryNameFlags)]
-        public bool IgnoreFog
-        {
-            get
-            {
-                if (game >= Game.Incredibles)
-                    return ((PipeFlags & 0x8) >> 3) != 0;
-                else
-                    return ((PipeFlags & 0x00010000) >> 16) != 0;
-            }
-            set
-            {
-                if (game >= Game.Incredibles)
-                {
-                    PipeFlags &= ~0x8u;
-                    PipeFlags |= (uint)(value ? 1 : 0) << 3;
-                }
-                else
-                {
-                    PipeFlags &= ~0x10000u;
-                    PipeFlags |= (uint)(value ? 1 : 0) << 16;
-                }
-            }
-        }
+        public abstract bool IgnoreFog { get; set; }
 
         [Category(categoryNameFlags)]
         public BlendFactorType DestinationBlend
         {
-            get => (BlendFactorType)((PipeFlags & 0x0000F000) >> 12);
-
-            set
-            {
-                PipeFlags &= ~0xF000u;
-                PipeFlags |= (uint)(byte)value << 12;
-            }
+            get => (BlendFactorType)GetFlagField(12, 4);
+            set => SetFlagField((uint)value, 12, 4, nameof(DestinationBlend));
         }
 
         [Category(categoryNameFlags)]
         public BlendFactorType SourceBlend
         {
-            get => (BlendFactorType)((PipeFlags & 0x0000F00) >> 8);
-
-            set
-            {
-                PipeFlags &= ~0xF00u;
-                PipeFlags |= (uint)(byte)value << 8;
-            }
+            get => (BlendFactorType)GetFlagField(8, 4);
+            set => SetFlagField((uint)value, 8, 4, nameof(SourceBlend));
         }
 
         [Category(categoryNameFlags)]
         public LightingMode LightingMode
         {
-            get => (LightingMode)((PipeFlags & 0x000000C0) >> 6);
-
-            set
-            {
-                PipeFlags &= ~0xC0u;
-                PipeFlags |= (uint)(byte)value << 6;
-            }
+            get => (LightingMode)GetFlagField(6, 2);
+            set => SetFlagField((uint)value, 6, 2, nameof(LightingMode));
         }
 
         [Category(categoryNameFlags)]
         public PiptCullMode CullMode
         {
-            get => (PiptCullMode)((PipeFlags & 0x30) >> 4);
-
-            set
-            {
-                PipeFlags &= ~0x30u;
-                PipeFlags |= (uint)(byte)value << 4;
-            }
+            get => (PiptCullMode)GetFlagField(4, 2);
+            set => SetFlagField((uint)value, 4, 2, nameof(CullMode));
         }
 
         [Category(categoryNameFlags)]
-        public ZWriteMode ZWriteMode
-        {
-            get
-            {
-                if (game >= Game.Incredibles)
-                    return (ZWriteMode)((PipeFlags & 0x30000) >> 16);
-                else
-                    return (ZWriteMode)((PipeFlags & 0x4) >> 2);
-            }
-            set
-            {
-                if (game >= Game.Incredibles)
-                {
-                    PipeFlags &= ~0x30000u;
-                    PipeFlags |= (uint)value << 16;
-                }
-                else
-                {
-                    PipeFlags &= ~0x4u;
-                    PipeFlags |= (uint)value << 2;
-                }
+        public abstract ZWriteMode ZWriteMode { get; set; }
 
-            }
+        public abstract byte AlphaDiscard { get; set; }
+
+        protected uint GetFlagField(int shift, int bits) => (PipeFlags >> shift) & ((1u << bits) - 1);
+
+        protected void SetFlagField(uint value, int shift, int bits, string propertyName)
+        {
+            uint max = (1u << bits) - 1;
+            if (value > max)
+                throw new ArgumentOutOfRangeException(propertyName, value, $"Value must be between 0 and {max}.");
+            uint mask = max << shift;
+            PipeFlags = (PipeFlags & ~mask) | (value << shift);
         }
 
-        private PIPTLayerType _layer;
-        [Category(categoryName)]
-        public PIPTLayerType Layer
-        {
-            get
-            {
-                if (game >= Game.Incredibles)
-                    return _layer;
-                else
-                    return (PIPTLayerType)((PipeFlags & 0xF80000) >> 19);
-            }
-            set
-            {
-                if (game >= Game.Incredibles)
-                    _layer = value;
-                else
-                {
-                    PipeFlags &= 0xF80000;
-                    PipeFlags |= (uint)value << 19;
-                }
-                    
-            }
-        }
+        public static PipeInfo Create(Game game) => game >= Game.Incredibles
+            ? new PipeInfoMovie(game) : new PipeInfoBFBB(game);
 
-        private byte _alphadiscard;
-        [Category(categoryName)]
-        public byte AlphaDiscard
-        {
-            get
-            {
-                if (game >= Game.Incredibles)
-                    return _alphadiscard;
-                else
-                    return (byte)(PipeFlags >> 24);
-            }
-            set
-            {
-                if (game >= Game.Incredibles)
-                    _alphadiscard = value;
-                else
-                    PipeFlags = (PipeFlags & ~0xFF000000) | (uint)(value << 24);
-            }
-        }
+        public static PipeInfo Read(EndianBinaryReader reader, Game game) => game >= Game.Incredibles
+            ? new PipeInfoMovie(reader, game) : new PipeInfoBFBB(reader, game);
 
-        [Category(categoryName)]
-        public ushort PipePad { get; set; }
-
-        private const uint BFBBUnknownFlagsMask = 0xE0003;
-        private const uint UnknownFlagsMask = 0xFC7C0007;
-        [Category(categoryNameFlags)]
-        public uint UnknownFlags
-        {
-            get
-            {
-                if (game >= Game.Incredibles)
-                    return PipeFlags & UnknownFlagsMask;
-                else
-                    return PipeFlags & BFBBUnknownFlagsMask;
-            }
-            set
-            {
-                if (game >= Game.Incredibles)
-                {
-                    PipeFlags &= ~UnknownFlagsMask;
-                    PipeFlags |= (value & UnknownFlagsMask);
-                }
-                else
-                {
-                    PipeFlags &= ~BFBBUnknownFlagsMask;
-                    PipeFlags |= value & BFBBUnknownFlagsMask;
-                }
-            }
-        }
-
-        public PipeInfo(Game game)
+        protected PipeInfo(Game game)
         {
             _game = game;
 
@@ -367,20 +268,13 @@ namespace IndustrialPark.Assets
             return src ? BlendOption.Zero : BlendOption.One;
         }
 
-        public PipeInfo(EndianBinaryReader reader, Game game)
+        protected PipeInfo(EndianBinaryReader reader, Game game)
         {
             _game = game;
 
             Model = reader.ReadUInt32();
             SubObjectBits.FlagValueInt = reader.ReadUInt32();
             PipeFlags = reader.ReadUInt32();
-
-            if (game >= Game.Incredibles)
-            {
-                Layer = (PIPTLayerType)reader.ReadByte();
-                AlphaDiscard = reader.ReadByte();
-                PipePad = reader.ReadUInt16();
-            }
         }
 
         public override void Serialize(EndianBinaryWriter writer)
@@ -388,37 +282,178 @@ namespace IndustrialPark.Assets
             writer.Write(Model);
             writer.Write(SubObjectBits.FlagValueInt);
             writer.Write(PipeFlags);
-
-            if (game >= Game.Incredibles)
-            {
-                writer.Write((byte)Layer);
-                writer.Write(AlphaDiscard);
-                writer.Write(PipePad);
-            }
-        }
-
-        public override void SetDynamicProperties(DynamicTypeDescriptor dt)
-        {
-            if (game < Game.Incredibles)
-            {
-                dt.RemoveProperty("HDR_Brightening");
-                dt.RemoveProperty("Layer");
-                dt.RemoveProperty("PipePad");
-            }
         }
 
         public PipeInfo Clone()
         {
-            var result = new PipeInfo(game)
-            {
-                Model = Model,
-                PipeFlags = PipeFlags,
-                Layer = Layer,
-                AlphaDiscard = AlphaDiscard,
-                PipePad = PipePad
-            };
+            using var reader = new EndianBinaryReader(Serialize(Endianness.Little), Endianness.Little);
+            return Read(reader, game);
+        }
+
+        internal PipeInfo ForGame(Game targetGame)
+        {
+            if ((this is PipeInfoMovie) == (targetGame >= Game.Incredibles))
+                return this;
+            var result = Create(targetGame);
+            result.Model = Model;
             result.SubObjectBits.FlagValueInt = SubObjectBits.FlagValueInt;
+            result.PipeFlags = PipeFlags;
             return result;
+        }
+    }
+
+    public class PipeInfoBFBB : PipeInfo
+    {
+        [Category(categoryNameFlags), DisplayName("Alpha Compare (A)"), Description("Bits 24-31, range 0-255. Pixels must have alpha greater than this threshold.")]
+        public byte AlphaCompare
+        {
+            get => (byte)GetFlagField(24, 8);
+            set => SetFlagField(value, 24, 8, nameof(AlphaCompare));
+        }
+
+        [Browsable(false)]
+        public override byte AlphaDiscard { get => AlphaCompare; set => AlphaCompare = value; }
+
+        [Category(categoryNameFlags), DisplayName("Unknown B (0-15)")]
+        public uint UnknownB
+        {
+            get => GetFlagField(20, 4);
+            set => SetFlagField(value, 20, 4, nameof(UnknownB));
+        }
+
+        [Category(categoryNameFlags), DisplayName("Unknown C (0-7)")]
+        public uint UnknownC
+        {
+            get => GetFlagField(17, 3);
+            set => SetFlagField(value, 17, 3, nameof(UnknownC));
+        }
+
+        [Category(categoryNameFlags)]
+        public override bool IgnoreFog
+        {
+            get => GetFlagField(16, 1) != 0;
+            set => SetFlagField(value ? 1u : 0u, 16, 1, nameof(IgnoreFog));
+        }
+
+        [Category(categoryNameFlags)]
+        public override ZWriteMode ZWriteMode
+        {
+            get => (ZWriteMode)GetFlagField(2, 2);
+            set => SetFlagField((uint)value, 2, 2, nameof(ZWriteMode));
+        }
+
+        [Category(categoryNameFlags), DisplayName("Unknown J (0-3)")]
+        public uint UnknownJ
+        {
+            get => GetFlagField(0, 2);
+            set => SetFlagField(value, 0, 2, nameof(UnknownJ));
+        }
+
+        public PipeInfoBFBB(Game game) : base(game)
+        {
+            PipeFlags_Preset = PiptPreset.Default;
+        }
+
+        public PipeInfoBFBB(EndianBinaryReader reader, Game game) : base(reader, game) { }
+    }
+
+    public class PipeInfoMovie : PipeInfo
+    {
+        [Category(categoryNameFlags)]
+        public PipePipeline Pipeline
+        {
+            get => (PipePipeline)GetFlagField(0, 3);
+            set => SetFlagField((uint)value, 0, 3, nameof(Pipeline));
+        }
+
+        [Category(categoryNameFlags)]
+        public override bool IgnoreFog
+        {
+            get => GetFlagField(3, 1) != 0;
+            set => SetFlagField(value ? 1u : 0u, 3, 1, nameof(IgnoreFog));
+        }
+
+        [Category(categoryNameFlags)]
+        public override ZWriteMode ZWriteMode
+        {
+            get => (ZWriteMode)GetFlagField(16, 2);
+            set => SetFlagField((uint)value, 16, 2, nameof(ZWriteMode));
+        }
+
+        [Category(categoryNameFlags), DisplayName("Unknown Bits 18-19 (0-3)")]
+        public uint Unknown18_19
+        {
+            get => GetFlagField(18, 2);
+            set => SetFlagField(value, 18, 2, nameof(Unknown18_19));
+        }
+
+        [Category(categoryNameFlags)]
+        public PipeForceOpaque ForceOpaque
+        {
+            get => (PipeForceOpaque)GetFlagField(20, 2);
+            set => SetFlagField((uint)value, 20, 2, nameof(ForceOpaque));
+        }
+
+        [Category(categoryNameFlags)]
+        public bool HDR_Brightening
+        {
+            get => GetFlagField(22, 1) != 0;
+            set => SetFlagField(value ? 1u : 0u, 22, 1, nameof(HDR_Brightening));
+        }
+
+        [Category(categoryNameFlags)]
+        public PipeMaterialEffect MaterialEffect
+        {
+            get => (PipeMaterialEffect)GetFlagField(23, 2);
+            set => SetFlagField((uint)value, 23, 2, nameof(MaterialEffect));
+        }
+
+        [Category(categoryNameFlags)]
+        public bool AlphaSortDisable
+        {
+            get => GetFlagField(25, 1) != 0;
+            set => SetFlagField(value ? 1u : 0u, 25, 1, nameof(AlphaSortDisable));
+        }
+
+        [Category(categoryNameFlags), DisplayName("Unknown Bits 26-31 (0-63)")]
+        public uint Unknown26_31
+        {
+            get => GetFlagField(26, 6);
+            set => SetFlagField(value, 26, 6, nameof(Unknown26_31));
+        }
+
+        private PIPTLayerType layer;
+        [Category(categoryName)]
+        public PIPTLayerType Layer
+        {
+            get => layer;
+            set
+            {
+                if ((uint)value > byte.MaxValue)
+                    throw new ArgumentOutOfRangeException(nameof(Layer), value, "Layer must fit in a byte.");
+                layer = value;
+            }
+        }
+        [Category(categoryName)]
+        public override byte AlphaDiscard { get; set; }
+        [Category(categoryName)]
+        public ushort PipePad { get; set; }
+
+        public PipeInfoMovie(Game game) : base(game) { }
+
+        public PipeInfoMovie(EndianBinaryReader reader, Game game) : base(reader, game)
+        {
+            Layer = (PIPTLayerType)reader.ReadByte();
+            AlphaDiscard = reader.ReadByte();
+            PipePad = reader.ReadUInt16();
+        }
+
+        public override void Serialize(EndianBinaryWriter writer)
+        {
+            base.Serialize(writer);
+            writer.Write((byte)Layer);
+            writer.Write(AlphaDiscard);
+            writer.Write(PipePad);
         }
     }
 
@@ -430,12 +465,25 @@ namespace IndustrialPark.Assets
         [Category("Pipe Info Table"), Editor(typeof(AssetPropertyCollectionEditor), typeof(UITypeEditor)), AssetPropertyCollectionOptions(allowSearch: true)]
         public PipeInfo[] Entries
         {
-            get => [.. _entries];
+            get
+            {
+                UpdateEntryFormats();
+                return [.. _entries];
+            }
             set
             {
                 _entries = [.. value];
+                UpdateEntryFormats();
                 PipeInfoUpdate?.Invoke(false);
             }
+        }
+
+        private void UpdateEntryFormats()
+        {
+            if (game == Game.Unknown)
+                return;
+            for (int i = 0; i < _entries.Count; i++)
+                _entries[i] = _entries[i].ForGame(game);
         }
 
         public event Action<bool> PipeInfoUpdate;
@@ -450,11 +498,12 @@ namespace IndustrialPark.Assets
             var len = reader.ReadInt32();
             _entries = [with(len)];
             for (int i = 0; i < len; i++)
-                _entries.Add(new PipeInfo(reader, game));
+                _entries.Add(PipeInfo.Read(reader, game));
         }
 
         public override void Serialize(EndianBinaryWriter writer)
         {
+            UpdateEntryFormats();
             writer.Write(_entries.Count);
 
             foreach (var l in _entries)
@@ -487,7 +536,12 @@ namespace IndustrialPark.Assets
             var entries = Entries.ToList();
             foreach (var i in items)
                 if (!entries.Any(e => e.Model == i))
-                    entries.Add(new PipeInfo(game) { Model = i, PipeFlags_Preset = PiptPreset.AlphaBlend });
+                {
+                    var entry = PipeInfo.Create(game);
+                    entry.Model = i;
+                    entry.PipeFlags_Preset = PiptPreset.AlphaBlend;
+                    entries.Add(entry);
+                }
             Entries = entries.ToArray();
         }
 

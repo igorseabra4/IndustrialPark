@@ -232,7 +232,9 @@ namespace IndustrialPark.ArchiveEditors
             if (pipeInfos.Count > 0 && index > -1 && index < pipeInfos.Count)
             {
                 propertyGridPipeInfo.Enabled = true;
-                propertyGridPipeInfo.SelectedObject = new PipeInfoWrapper(pipeInfos[index]);
+                var descriptor = DynamicTypeDescriptor.Create(pipeInfos[index]);
+                descriptor.RemoveProperty(nameof(PipeInfo.Model));
+                propertyGridPipeInfo.SelectedObject = descriptor;
                 currentPipeInfo = index;
                 labelPipeInfos.Text = $"{index + 1}/{pipeInfos.Count} entries";
             }
@@ -251,10 +253,8 @@ namespace IndustrialPark.ArchiveEditors
             archiveEditor.BeginTransaction();
 
             var pipt = archiveEditor.archive.TableManager.GetPIPT(true);
-            var entry = new PipeInfo(asset.game)
-            {
-                Model = GetAssetID()
-            };
+            var entry = PipeInfo.Create(asset.game);
+            entry.Model = GetAssetID();
             entry.SetGame(asset.game);
             pipt.AddEntry(entry);
 

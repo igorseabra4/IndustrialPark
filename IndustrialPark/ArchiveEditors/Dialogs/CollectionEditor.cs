@@ -301,6 +301,8 @@ namespace IndustrialPark.ArchiveEditors
 
         private object CreateNewInstanceDefault()
         {
+            if (type == typeof(PipeInfo))
+                return PipeInfo.Create(game);
             ConstructorInfo constructor = isGenericAssetData
                 ? type.GetConstructor([typeof(Game)]) ?? type.GetConstructor(Type.EmptyTypes)
                 : type.GetConstructor(Type.EmptyTypes);
@@ -317,6 +319,8 @@ namespace IndustrialPark.ArchiveEditors
         {
             using (var reader = new EndianBinaryReader(item, Endianness.Little))
             {
+                if (type == typeof(PipeInfo))
+                    return PipeInfo.Read(reader, game);
                 ConstructorInfo constructor = type.GetConstructor([typeof(EndianBinaryReader), typeof(Game)]);
                 if (constructor != null)
                     return constructor.Invoke([reader, game]);
