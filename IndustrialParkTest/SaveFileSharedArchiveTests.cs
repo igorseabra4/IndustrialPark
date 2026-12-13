@@ -300,8 +300,15 @@ public class SaveFileSharedArchiveTests : IDisposable
                 var folderStatus = (System.Windows.Forms.ToolStripStatusLabel)status.Items[1];
                 Assert.True(status.ShowItemToolTips);
                 Assert.Equal("Save: (not selected)", saveStatus.Text);
-                string longSave = @"C:\saves\" + new string('a', 150) + @"\SpongeBob00";
-                string longFolder = @"D:\games\" + new string('b', 150) + @"\files";
+                string OverflowingPath(System.Windows.Forms.ToolStripStatusLabel label, string prefix, string start, string end, char character)
+                {
+                    string middle = "";
+                    while (System.Windows.Forms.TextRenderer.MeasureText(prefix + start + middle + end, label.Font).Width <= label.Width + 50)
+                        middle += character;
+                    return start + middle + end;
+                }
+                string longSave = OverflowingPath(saveStatus, "Save: ", @"C:\saves\", @"\SpongeBob00", 'a');
+                string longFolder = OverflowingPath(folderStatus, "Game folder: ", @"D:\games\", @"\files", 'b');
                 SetField("currentFile", longSave);
                 SetField("gameFolder", longFolder);
                 typeof(HansMainForm).GetMethod("UpdatePathStatus", flags).Invoke(form, null);
@@ -322,7 +329,7 @@ public class SaveFileSharedArchiveTests : IDisposable
                 string compactSave = saveStatus.Text;
                 string compactFolder = folderStatus.Text;
                 var originalClientSize = form.ClientSize;
-                form.ClientSize = new System.Drawing.Size(4000, originalClientSize.Height);
+                form.ClientSize = new System.Drawing.Size(originalClientSize.Width + 300, originalClientSize.Height);
                 Assert.Equal("Save: " + longSave, saveStatus.Text);
                 Assert.Equal("Game folder: " + longFolder, folderStatus.Text);
                 form.ClientSize = originalClientSize;

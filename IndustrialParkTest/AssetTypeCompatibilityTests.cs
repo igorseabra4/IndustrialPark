@@ -27,7 +27,8 @@ public class AssetTypeCompatibilityTests
         };
 
         foreach (var type in Enum.GetValues<AssetType>())
-            Assert.Equal(expected.Contains(type), AssetTypes.IsSupported(game, type));
+            Assert.Equal(type is AssetType.Custom or AssetType.CustomDyna || expected.Contains(type),
+                AssetTypes.IsSupported(game, type));
     }
 
     [Fact]
@@ -37,7 +38,8 @@ public class AssetTypeCompatibilityTests
         Assert.NotEmpty(AssetTypes.IncrediblesAssetTypes.Except(AssetTypes.MovieAssetTypes));
 
         foreach (var type in Enum.GetValues<AssetType>())
-            Assert.Equal(AssetTypes.MovieAssetTypes.Contains(type) || AssetTypes.IncrediblesAssetTypes.Contains(type),
+            Assert.Equal(type is AssetType.Custom or AssetType.CustomDyna ||
+                AssetTypes.MovieAssetTypes.Contains(type) || AssetTypes.IncrediblesAssetTypes.Contains(type),
                 AssetTypes.IsSupported(Game.Incredibles, type));
     }
 
@@ -71,6 +73,7 @@ public class AssetTypeCompatibilityTests
         var movieOnly = AssetTypes.MovieAssetTypes.Except(AssetTypes.IncrediblesAssetTypes).First();
         var incrediblesOnly = AssetTypes.IncrediblesAssetTypes.Except(AssetTypes.MovieAssetTypes).First();
         var unsupported = Enum.GetValues<AssetType>().First(type =>
+            type is not AssetType.Custom and not AssetType.CustomDyna &&
             !AssetTypes.MovieAssetTypes.Contains(type) && !AssetTypes.IncrediblesAssetTypes.Contains(type));
 
         Assert.Null(ArchiveEditor.GetAssetTypeWarning(Game.Incredibles, [movieOnly, incrediblesOnly, AssetType.Texture]));
