@@ -28,6 +28,9 @@ public static class AssetService
             newAsset = new AssetGeneric(AHDR);
         }
 
+        if (AHDR.assetType is AssetType.Custom or AssetType.CustomDyna)
+            testBuild = false;
+
         // test if IP can build the same asset it read
         if (testBuild && !newAsset.SkipBuildTesting && error.reason == ErrorReason.NoError)
         {
@@ -180,7 +183,7 @@ public static class AssetService
 
             AssetType.Sound or AssetType.SoundStream => new AssetSound(AHDR),
             AssetType.SlideProperty or AssetType.SceneSettings => new AssetGenericBase(AHDR, reader),
-            AssetType.BinkVideo or AssetType.CutsceneStreamingSound or AssetType.MorphTarget or AssetType.RawImage or AssetType.UIFN or AssetType.SoundInfo => new AssetGeneric(AHDR),
+            AssetType.BinkVideo or AssetType.CutsceneStreamingSound or AssetType.MorphTarget or AssetType.RawImage or AssetType.UIFN or AssetType.SoundInfo or AssetType.Custom => new AssetGeneric(AHDR),
             _ => throw new Exception($"Unknown asset type ({AHDR.assetType})"),
         };
     }
@@ -323,6 +326,7 @@ public static class AssetService
             DynaType.interaction__SwitchLever => new DynaInteractionSwitchLever(AHDR, reader),
 
             DynaType.effect__RumbleBoxEmitter or DynaType.effect__Waterhose or DynaType.Enemy__SB or DynaType.camera__transition_path or DynaType.Carrying_CarryableObject or DynaType.Unknown_EBC04E7B => new DynaGeneric(AHDR, type, reader),
+            _ when AHDR.assetType == AssetType.CustomDyna => new DynaGeneric(AHDR, type, reader),
             _ => throw new Exception("Unknown DYNA type: " + type.ToString("X8")),
         };
     }

@@ -344,7 +344,10 @@ public class Archive
 
         var AHDR = new Section_AHDR(asset.assetID, asset.assetType, asset.flags,
             new Section_ADBG(0, asset.assetName, asset.assetFileName, asset.checksum),
-            data, game, platform);
+            data, game, platform)
+        {
+            customAssetTypeCode = asset.customAssetTypeCode
+        };
 
         try
         {

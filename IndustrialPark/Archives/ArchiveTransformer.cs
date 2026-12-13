@@ -441,7 +441,7 @@ public class ArchiveTransformer
                     output.Write(ahdr.ADBG.assetName.PadRight(32, ' '));
                     output.Write(ahdr.assetID.ToString("X8") + ' ');
                     output.Write(ahdr.ADBG.checksum.ToString("X8") + ' ');
-                    output.Write(Functions.GetCode(ahdr.assetType).PadRight(5, ' '));
+                    output.Write(ahdr.GetAssetTypeCode().PadRight(5, ' '));
                     output.Write(ahdr.fileOffset.ToString("X8").PadRight(9, ' '));
                     output.Write(ahdr.fileSize.ToString("X").PadRight(9, ' '));
                     output.Write(ahdr.plusValue.ToString().PadRight(5, ' '));

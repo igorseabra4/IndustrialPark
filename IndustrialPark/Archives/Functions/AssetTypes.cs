@@ -5,15 +5,17 @@ namespace IndustrialPark.Archives;
 
 public static class AssetTypes
 {
-    public static bool? IsSupported(Game game, AssetType type) => game switch
-    {
-        Game.Scooby => ScoobyAssetTypes.Contains(type),
-        Game.BFBB => BfbbAssetTypes.Contains(type),
-        Game.Incredibles => MovieAssetTypes.Contains(type) || IncrediblesAssetTypes.Contains(type),
-        Game.ROTU => RotuAssetTypes.Contains(type),
-        Game.RatProto => RatProtoAssetTypes.Contains(type),
-        _ => null
-    };
+    public static bool? IsSupported(Game game, AssetType type) =>
+        type is AssetType.Custom or AssetType.CustomDyna ? true :
+        game switch
+        {
+            Game.Scooby => ScoobyAssetTypes.Contains(type),
+            Game.BFBB => BfbbAssetTypes.Contains(type),
+            Game.Incredibles => MovieAssetTypes.Contains(type) || IncrediblesAssetTypes.Contains(type),
+            Game.ROTU => RotuAssetTypes.Contains(type),
+            Game.RatProto => RatProtoAssetTypes.Contains(type),
+            _ => null
+        };
 
     public static readonly HashSet<AssetType> ScoobyAssetTypes =
     [

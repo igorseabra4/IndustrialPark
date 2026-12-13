@@ -37,8 +37,11 @@
             groupBox2 = new System.Windows.Forms.GroupBox();
             listBox1 = new System.Windows.Forms.ListBox();
             checkBoxOverwrite = new System.Windows.Forms.CheckBox();
+            customTypeGroup = new System.Windows.Forms.GroupBox();
+            customTypeText = new System.Windows.Forms.TextBox();
             groupBox1.SuspendLayout();
             groupBox2.SuspendLayout();
+            customTypeGroup.SuspendLayout();
             SuspendLayout();
             // 
             // comboBoxAssetTypes
@@ -132,7 +135,26 @@
             checkBoxOverwrite.TabIndex = 4;
             checkBoxOverwrite.Text = "Overwrite";
             checkBoxOverwrite.UseVisualStyleBackColor = true;
-            // 
+            //
+            // customTypeGroup
+            //
+            customTypeGroup.Controls.Add(customTypeText);
+            customTypeGroup.Location = new System.Drawing.Point(12, 348);
+            customTypeGroup.Name = "customTypeGroup";
+            customTypeGroup.Size = new System.Drawing.Size(202, 50);
+            customTypeGroup.TabIndex = 9;
+            customTypeGroup.TabStop = false;
+            customTypeGroup.Text = "Custom type code (1-4 chars)";
+            customTypeGroup.Visible = false;
+            //
+            // customTypeText
+            //
+            customTypeText.Location = new System.Drawing.Point(6, 19);
+            customTypeText.MaxLength = 4;
+            customTypeText.Name = "customTypeText";
+            customTypeText.Size = new System.Drawing.Size(190, 20);
+            customTypeText.TabIndex = 0;
+            //
             // AddMultipleAssets
             // 
             AcceptButton = buttonOK;
@@ -140,6 +162,7 @@
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             CancelButton = buttonCancel;
             ClientSize = new System.Drawing.Size(224, 351);
+            Controls.Add(customTypeGroup);
             Controls.Add(checkBoxOverwrite);
             Controls.Add(buttonImportRawData);
             Controls.Add(groupBox2);
@@ -156,6 +179,8 @@
             Text = "Add Multiple Assets";
             groupBox1.ResumeLayout(false);
             groupBox2.ResumeLayout(false);
+            customTypeGroup.ResumeLayout(false);
+            customTypeGroup.PerformLayout();
             ResumeLayout(false);
             PerformLayout();
 
@@ -172,5 +197,7 @@
         private System.Windows.Forms.GroupBox groupBox2;
         private System.Windows.Forms.ListBox listBox1;
         private System.Windows.Forms.CheckBox checkBoxOverwrite;
+        private System.Windows.Forms.GroupBox customTypeGroup;
+        private System.Windows.Forms.TextBox customTypeText;
     }
 }

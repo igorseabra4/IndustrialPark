@@ -19,6 +19,7 @@ public abstract class Asset : GenericAssetDataContainer
     public string assetName;
     public string assetFileName;
     public AssetType assetType;
+    public string customAssetTypeCode;
     public AHDRFlags flags;
     public int checksum;
 
@@ -47,6 +48,7 @@ public abstract class Asset : GenericAssetDataContainer
         assetName = AHDR.ADBG.assetName;
         assetFileName = AHDR.ADBG.assetFileName;
         assetType = AHDR.assetType;
+        customAssetTypeCode = AHDR.customAssetTypeCode;
         flags = AHDR.flags;
         checksum = AHDR.ADBG.checksum;
     }
@@ -58,7 +60,10 @@ public abstract class Asset : GenericAssetDataContainer
     {
         return new Section_AHDR(assetID, assetType, flags,
             new Section_ADBG(0, assetName, assetFileName, checksum),
-            Serialize(platform.Endianness()), game, platform);
+            Serialize(platform.Endianness()), game, platform)
+        {
+            customAssetTypeCode = customAssetTypeCode
+        };
     }
 
     public override string ToString() => $"{assetName} [{assetID:X8}]";

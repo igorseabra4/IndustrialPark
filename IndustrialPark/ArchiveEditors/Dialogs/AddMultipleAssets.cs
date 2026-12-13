@@ -10,6 +10,8 @@ namespace IndustrialPark.ArchiveEditors
 {
     public partial class AddMultipleAssets : Form
     {
+        private readonly int normalClientHeight;
+
         public AddMultipleAssets()
         {
             InitializeComponent();
@@ -17,6 +19,7 @@ namespace IndustrialPark.ArchiveEditors
             comboBoxAssetTypes.Items.AddRange(Enum.GetValues(typeof(AssetType)).Cast<AssetType>().OrderBy(f => f.ToString()).Cast<object>().ToArray());
 
             buttonOK.Enabled = false;
+            normalClientHeight = ClientSize.Height;
         }
 
         AssetType assetType = AssetType.Null;
@@ -70,6 +73,9 @@ namespace IndustrialPark.ArchiveEditors
             assetType = (AssetType)comboBoxAssetTypes.SelectedItem;
             AHDRflags = AssetService.AHDRFlagsFromAssetType(assetType);
 
+            bool isCustom = assetType == AssetType.Custom;
+            customTypeGroup.Visible = isCustom;
+            ClientSize = new System.Drawing.Size(ClientSize.Width, normalClientHeight + (isCustom ? customTypeGroup.Height + 7 : 0));
             label1.Visible = AHDRflags == 0;
         }
 
@@ -86,7 +92,28 @@ namespace IndustrialPark.ArchiveEditors
 
         private void buttonOK_Click(object sender, EventArgs e)
         {
+            if (assetType == AssetType.Custom && !AssetHeader.IsValidCustomTypeCode(customTypeText.Text))
+            {
+                MessageBox.Show("Enter a custom asset type code of 1 to 4 single byte characters.", "Invalid custom type", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                DialogResult = DialogResult.None;
+                return;
+            }
             Close();
+        }
+
+        private List<Section_AHDR> BuildHeaders(Game game, Platform platform)
+        {
+            List<Section_AHDR> headers = new List<Section_AHDR>();
+            for (int i = 0; i < assetNames.Count; i++)
+            {
+                Section_ADBG ADBG = new Section_ADBG(0, assetNames[i], "", 0);
+                headers.Add(new Section_AHDR(Functions.BKDRHash(assetNames[i]), assetType, AHDRflags, ADBG, assetData[i], game, platform)
+                {
+                    fileSize = assetData[i].Length,
+                    customAssetTypeCode = assetType == AssetType.Custom ? customTypeText.Text : null
+                });
+            }
+            return headers;
         }
 
         public static (List<Section_AHDR> AHDRs, bool overwrite) GetAssets(Game game, Platform platform)
@@ -95,21 +122,7 @@ namespace IndustrialPark.ArchiveEditors
             DialogResult d = a.ShowDialog();
             if (d == DialogResult.OK)
             {
-                List<Section_AHDR> AHDRs = new List<Section_AHDR>();
-
-                for (int i = 0; i < a.assetNames.Count; i++)
-                {
-                    Section_ADBG ADBG = new Section_ADBG(0, a.assetNames[i], "", 0);
-
-                    Section_AHDR AHDR = new Section_AHDR(Functions.BKDRHash(a.assetNames[i]), a.assetType, a.AHDRflags, ADBG, a.assetData[i], game, platform)
-                    {
-                        fileSize = a.assetData[i].Length
-                    };
-
-                    AHDRs.Add(AHDR);
-                }
-
-                return (AHDRs, a.checkBoxOverwrite.Checked);
+                return (a.BuildHeaders(game, platform), a.checkBoxOverwrite.Checked);
             }
             return (null, false);
         }

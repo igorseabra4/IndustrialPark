@@ -10,6 +10,8 @@ public class AssetGeneric : Asset
 
     private Endianness endianness;
 
+    public override string AssetInfo => assetType == AssetType.Custom ? customAssetTypeCode?.TrimEnd(' ') ?? "" : base.AssetInfo;
+
     [Category(categoryName)]
     public byte[] Data { get; set; }
 

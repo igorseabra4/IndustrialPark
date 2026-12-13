@@ -27,6 +27,7 @@ public class Section_AHDR_Clipboard
 {
     internal uint assetID;
     internal AssetType assetType;
+    internal string customAssetTypeCode;
     internal AHDRFlags flags;
     internal string assetName;
     internal string assetFileName;
@@ -39,6 +40,7 @@ public class Section_AHDR_Clipboard
     {
         assetID = ahdr.assetID;
         assetType = ahdr.assetType;
+        customAssetTypeCode = ahdr.customAssetTypeCode;
         flags = ahdr.flags;
         assetName = ahdr.ADBG.assetName;
         assetFileName = ahdr.ADBG.assetFileName;
@@ -50,5 +52,5 @@ public class Section_AHDR_Clipboard
 
     internal Section_AHDR ToAHDR() => new Section_AHDR(assetID, assetType, flags,
             new Section_ADBG(0, assetName, assetFileName, checksum),
-            data, game, platform);
+            data, game, platform) { customAssetTypeCode = customAssetTypeCode };
 }

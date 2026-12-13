@@ -11,6 +11,8 @@ namespace IndustrialPark.ArchiveEditors
     {
         private bool programIsChangingStuff = false;
         System.Drawing.Color defaultColor;
+        private int normalClientHeight;
+        private string originalCustomCode;
 
         public AssetHeader()
         {
@@ -21,6 +23,7 @@ namespace IndustrialPark.ArchiveEditors
 
             buttonOK.Enabled = false;
             defaultColor = textBoxAssetID.BackColor;
+            InitializeCustomTypeEditor(null);
         }
 
         public AssetHeader(Section_AHDR AHDR)
@@ -75,6 +78,7 @@ namespace IndustrialPark.ArchiveEditors
             textBoxChecksum.Text = "0x" + AHDR.ADBG.checksum.ToString("X8");
 
             programIsChangingStuff = false;
+            InitializeCustomTypeEditor(AHDR.customAssetTypeCode);
         }
 
         public static Section_AHDR GetAsset(Game game, Platform platform, Section_AHDR existing = null)
@@ -93,7 +97,8 @@ namespace IndustrialPark.ArchiveEditors
                 Section_AHDR AHDR = new Section_AHDR(a.assetID, a.assetType, flags, ADBG, a.data, game, platform)
                 {
                     fileSize = a.data.Length,
-                    plusValue = 0
+                    plusValue = 0,
+                    customAssetTypeCode = a.assetType == AssetType.Custom ? a.customTypeText.Text : null
                 };
 
                 return AHDR;
@@ -109,6 +114,21 @@ namespace IndustrialPark.ArchiveEditors
         int checksum = 0;
         byte[] data = new byte[0];
 
+        private void InitializeCustomTypeEditor(string customCode)
+        {
+            originalCustomCode = customCode;
+            normalClientHeight = ClientSize.Height;
+            customTypeText.Text = originalCustomCode ?? "";
+            UpdateCustomTypeEditor();
+        }
+
+        private void UpdateCustomTypeEditor()
+        {
+            bool isCustom = assetType == AssetType.Custom;
+            customTypeGroup.Visible = isCustom;
+            ClientSize = new System.Drawing.Size(ClientSize.Width, normalClientHeight + (isCustom ? customTypeGroup.Height + 7 : 0));
+        }
+
         private void comboBoxAssetTypes_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (programIsChangingStuff || comboBoxAssetTypes.Items.Count < 2)
@@ -116,6 +136,7 @@ namespace IndustrialPark.ArchiveEditors
 
             var container = (AssetTypeContainer)comboBoxAssetTypes.SelectedItem;
             assetType = container.assetType;
+            UpdateCustomTypeEditor();
 
             AHDRFlags flags = AssetService.AHDRFlagsFromAssetType(assetType);
 
@@ -195,8 +216,24 @@ namespace IndustrialPark.ArchiveEditors
             }
         }
 
+        internal static bool IsValidCustomTypeCode(string code, string originalCode = null)
+        {
+            bool unchanged = code == originalCode && originalCode != null;
+            bool known = Enum.GetValues<AssetType>().Where(t => t != AssetType.Custom)
+                .Any(t => t.GetCode().Trim() == code.Trim());
+            return code.Length >= 1 && code.Length <= 4 && !code.Any(c => c > byte.MaxValue) &&
+                (unchanged || (!string.IsNullOrWhiteSpace(code) && !known && !code.Any(c => c < 32 || c > 126)));
+        }
+
         private void buttonOK_Click(object sender, EventArgs e)
         {
+            if (assetType == AssetType.Custom && !IsValidCustomTypeCode(customTypeText.Text, originalCustomCode))
+            {
+                MessageBox.Show("Enter an unrecognized asset type code of 1 to 4 printable single-byte characters.", "Invalid custom type", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                DialogResult = DialogResult.None;
+                return;
+            }
+            DialogResult = DialogResult.OK;
             Close();
         }
     }

@@ -48,12 +48,15 @@
             groupBox6 = new System.Windows.Forms.GroupBox();
             textBoxChecksum = new System.Windows.Forms.TextBox();
             label1 = new System.Windows.Forms.Label();
+            customTypeGroup = new System.Windows.Forms.GroupBox();
+            customTypeText = new System.Windows.Forms.TextBox();
             groupBox1.SuspendLayout();
             groupBox2.SuspendLayout();
             groupBox3.SuspendLayout();
             groupBox4.SuspendLayout();
             groupBox5.SuspendLayout();
             groupBox6.SuspendLayout();
+            customTypeGroup.SuspendLayout();
             SuspendLayout();
             // 
             // comboBoxAssetTypes
@@ -253,7 +256,26 @@
             label1.TabIndex = 8;
             label1.Text = "Note: I have not been able to\r\nfigure out the flags automatically\r\nfor this asset type.";
             label1.Visible = false;
-            // 
+            //
+            // customTypeGroup
+            //
+            customTypeGroup.Controls.Add(customTypeText);
+            customTypeGroup.Location = new System.Drawing.Point(12, 285);
+            customTypeGroup.Name = "customTypeGroup";
+            customTypeGroup.Size = new System.Drawing.Size(348, 50);
+            customTypeGroup.TabIndex = 13;
+            customTypeGroup.TabStop = false;
+            customTypeGroup.Text = "Custom asset type code (1-4 characters)";
+            customTypeGroup.Visible = false;
+            //
+            // customTypeText
+            //
+            customTypeText.Location = new System.Drawing.Point(6, 19);
+            customTypeText.MaxLength = 4;
+            customTypeText.Name = "customTypeText";
+            customTypeText.Size = new System.Drawing.Size(330, 20);
+            customTypeText.TabIndex = 0;
+            //
             // AssetHeader
             // 
             AcceptButton = buttonOK;
@@ -261,6 +283,7 @@
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             CancelButton = buttonCancel;
             ClientSize = new System.Drawing.Size(372, 288);
+            Controls.Add(customTypeGroup);
             Controls.Add(label1);
             Controls.Add(groupBox6);
             Controls.Add(groupBox5);
@@ -289,6 +312,8 @@
             groupBox5.PerformLayout();
             groupBox6.ResumeLayout(false);
             groupBox6.PerformLayout();
+            customTypeGroup.ResumeLayout(false);
+            customTypeGroup.PerformLayout();
             ResumeLayout(false);
             PerformLayout();
 
@@ -316,5 +341,7 @@
         private System.Windows.Forms.GroupBox groupBox6;
         private System.Windows.Forms.TextBox textBoxChecksum;
         private System.Windows.Forms.Label label1;
+        private System.Windows.Forms.GroupBox customTypeGroup;
+        private System.Windows.Forms.TextBox customTypeText;
     }
 }
