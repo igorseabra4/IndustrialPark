@@ -40,7 +40,7 @@ public class SceneInstances
         if (!IsCurrent)
             throw new InvalidOperationException("The scene data changed. Reselect the scene to reload its instances before editing.");
         long previous = field.IntegerValue;
-        if (field.Type == SaveFileScene.DataType.Float)
+        if (field.Type == DataType.Float)
         {
             if (value is not float)
                 throw new ArgumentException("Enter a single-precision floating-point number.", nameof(value));
@@ -78,11 +78,11 @@ public class SceneInstances
             this.asset = asset;
             Properties = new PropertyDescriptorCollection(asset.Fields.Select((field, index) =>
                 (PropertyDescriptor)new SceneInstanceProperty("Field" + index, field.Name, typeof(SceneInstance),
-                    field.Type == SaveFileScene.DataType.Float ? typeof(float) : typeof(long),
+                    field.Type == DataType.Float ? typeof(float) : typeof(long),
                     $"Serial bits {field.BitOffset}..{field.BitOffset + field.BitWidth - 1} ({field.BitWidth} bits, {field.Type}). " +
-                    (field.Type == SaveFileScene.DataType.Float ? "Single-precision floating-point number." :
-                        field.Type == SaveFileScene.DataType.S16 ? "Allowed: -32768..32767." : $"Allowed: 0..{(1L << field.BitWidth) - 1}."),
-                    () => field.Type == SaveFileScene.DataType.Float ? field.Value : field.IntegerValue,
+                    (field.Type == DataType.Float ? "Single-precision floating-point number." :
+                        field.Type == DataType.S16 ? "Allowed: -32768..32767." : $"Allowed: 0..{(1L << field.BitWidth) - 1}."),
+                    () => field.Type == DataType.Float ? field.Value : field.IntegerValue,
                     value => owner.SetValue(field, value))).ToArray(), true);
         }
 

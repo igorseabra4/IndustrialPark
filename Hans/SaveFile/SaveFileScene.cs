@@ -213,17 +213,6 @@ public static partial class SaveFileScene
         _ => throw new ArgumentOutOfRangeException(nameof(dataType))
     };
 
-    public enum DataType
-    {
-        Bit1,
-        Bit7,
-        U8,
-        U16,
-        S16,
-        U32,
-        Float,
-    }
-
     public static (string, DataType)[] EmptyFormat => [];
     public static (string, DataType)[] BaseFormat => [("Enabled", DataType.Bit1)];
     public static (string, DataType)[] TimerFormat => BaseFormat.Concat([("State", DataType.U8), ("Seconds Left", DataType.Float)]).ToArray();

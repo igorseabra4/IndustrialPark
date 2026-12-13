@@ -11,7 +11,7 @@ public class SceneField
     private uint bits;
     private readonly Endianness endian;
 
-    internal SceneField(string name, SaveFileScene.DataType type, int bitOffset, uint bits, Endianness endian = Endianness.Big)
+    internal SceneField(string name, DataType type, int bitOffset, uint bits, Endianness endian = Endianness.Big)
     {
         Name = name;
         Type = type;
@@ -21,7 +21,7 @@ public class SceneField
     }
 
     public string Name { get; }
-    public SaveFileScene.DataType Type { get; }
+    public DataType Type { get; }
     public int BitOffset { get; }
     public int BitWidth => SaveFileScene.BitWidth(Type);
 
@@ -29,25 +29,25 @@ public class SceneField
     {
         get => Type switch
         {
-            SaveFileScene.DataType.Bit1 or SaveFileScene.DataType.Bit7 => (object)bits,
-            SaveFileScene.DataType.U8 => (byte)bits,
-            SaveFileScene.DataType.U16 => (ushort)bits,
-            SaveFileScene.DataType.S16 => unchecked((short)bits),
-            SaveFileScene.DataType.U32 => bits,
-            SaveFileScene.DataType.Float => BitConverter.UInt32BitsToSingle(bits),
+            DataType.Bit1 or DataType.Bit7 => (object)bits,
+            DataType.U8 => (byte)bits,
+            DataType.U16 => (ushort)bits,
+            DataType.S16 => unchecked((short)bits),
+            DataType.U32 => bits,
+            DataType.Float => BitConverter.UInt32BitsToSingle(bits),
             _ => throw new InvalidOperationException("Unknown field type.")
         };
         set
         {
             bits = (Type, value) switch
             {
-                (SaveFileScene.DataType.Bit1, uint n) when n <= 1 => n,
-                (SaveFileScene.DataType.Bit7, uint n) when n <= 127 => n,
-                (SaveFileScene.DataType.U8, byte n) => n,
-                (SaveFileScene.DataType.U16, ushort n) => n,
-                (SaveFileScene.DataType.S16, short n) => unchecked((ushort)n),
-                (SaveFileScene.DataType.U32, uint n) => n,
-                (SaveFileScene.DataType.Float, float n) => BitConverter.SingleToUInt32Bits(n),
+                (DataType.Bit1, uint n) when n <= 1 => n,
+                (DataType.Bit7, uint n) when n <= 127 => n,
+                (DataType.U8, byte n) => n,
+                (DataType.U16, ushort n) => n,
+                (DataType.S16, short n) => unchecked((ushort)n),
+                (DataType.U32, uint n) => n,
+                (DataType.Float, float n) => BitConverter.SingleToUInt32Bits(n),
                 _ => throw new ArgumentException($"Invalid value for {Name} ({Type}).", nameof(value))
             };
         }
@@ -55,11 +55,11 @@ public class SceneField
 
     public long IntegerValue
     {
-        get => Type == SaveFileScene.DataType.S16 ? unchecked((short)bits) : bits;
+        get => Type == DataType.S16 ? unchecked((short)bits) : bits;
         set
         {
-            long minimum = Type == SaveFileScene.DataType.S16 ? short.MinValue : 0;
-            long maximum = Type == SaveFileScene.DataType.S16 ? short.MaxValue : (1L << BitWidth) - 1;
+            long minimum = Type == DataType.S16 ? short.MinValue : 0;
+            long maximum = Type == DataType.S16 ? short.MaxValue : (1L << BitWidth) - 1;
             if (value < minimum || value > maximum)
                 throw new ArgumentOutOfRangeException(nameof(value), $"{Name} requires an integer from {minimum} to {maximum} ({BitWidth} bits).");
             bits = unchecked((uint)value) & (uint)((1L << BitWidth) - 1);
@@ -92,7 +92,7 @@ public class SceneField
         var bitsInOrder = new char[BitWidth];
         for (int i = 0; i < bitsInOrder.Length; i++)
         {
-            int valueBit = Type is SaveFileScene.DataType.Bit1 or SaveFileScene.DataType.Bit7 || order == Endianness.Little
+            int valueBit = Type is DataType.Bit1 or DataType.Bit7 || order == Endianness.Little
                 ? i : (BitWidth / 8 - 1 - i / 8) * 8 + i % 8;
             bitsInOrder[i] = (bits & (1u << valueBit)) != 0 ? '1' : '0';
         }

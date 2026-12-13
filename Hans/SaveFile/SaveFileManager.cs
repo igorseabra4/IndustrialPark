@@ -180,12 +180,12 @@ public class SaveFileManager
                     throw new InvalidDataException("Bit-field endian conversion currently requires the BFBB layout.");
                 if (block is Section_PLYR player)
                 {
-                    var fields = SaveFileFields.Player(() => player.Data, data => player.Data = data, block.SavePlatform.Endianness());
+                    var fields = player.CreateFields();
                     output = new Section_PLYR { Data = fields.ConvertTo(platform.Endianness()) };
                 }
                 else if (block is Section_CNTR counters)
                 {
-                    var fields = SaveFileFields.Counters(() => counters.Data, data => counters.Data = data, block.SavePlatform.Endianness());
+                    var fields = counters.CreateFields();
                     output = new Section_CNTR(game) { Data = fields.ConvertTo(platform.Endianness()) };
                 }
                 else if (block is Section_Scene scene)

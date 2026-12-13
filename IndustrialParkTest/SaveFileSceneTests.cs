@@ -138,12 +138,12 @@ public class SaveFileSceneTests
         fixture.Header();
         var state = SaveFileScene.Read(archive, Platform.GameCube, fixture.Data());
         var fields = state.Assets.SelectMany(a => a.Fields).ToArray();
-        Assert.Contains(fields, f => f.Type == SaveFileScene.DataType.Bit7);
-        Assert.Contains(fields, f => f.Type == SaveFileScene.DataType.U32);
+        Assert.Contains(fields, f => f.Type == DataType.Bit7);
+        Assert.Contains(fields, f => f.Type == DataType.U32);
         foreach (var field in fields)
         {
-            long min = field.Type == SaveFileScene.DataType.S16 ? short.MinValue : 0;
-            long max = field.Type == SaveFileScene.DataType.S16 ? short.MaxValue : (1L << field.BitWidth) - 1;
+            long min = field.Type == DataType.S16 ? short.MinValue : 0;
+            long max = field.Type == DataType.S16 ? short.MaxValue : (1L << field.BitWidth) - 1;
             field.IntegerValue = max;
             Assert.Equal(max, field.IntegerValue);
             Assert.Throws<ArgumentOutOfRangeException>(() => field.IntegerValue = max + 1);
@@ -153,10 +153,10 @@ public class SaveFileSceneTests
             Assert.Throws<ArgumentOutOfRangeException>(() => field.IntegerValue = min - 1);
             Assert.Equal(min, field.IntegerValue);
         }
-        var signed = fields.Single(f => f.Type == SaveFileScene.DataType.S16);
+        var signed = fields.Single(f => f.Type == DataType.S16);
         signed.IntegerValue = -32768;
         Assert.Equal(short.MinValue, signed.Value);
-        var floating = fields.Single(f => f.Type == SaveFileScene.DataType.Float);
+        var floating = fields.Single(f => f.Type == DataType.Float);
         floating.IntegerValue = 0xC1480000L;
         Assert.Equal(-12.5f, floating.Value);
     }
