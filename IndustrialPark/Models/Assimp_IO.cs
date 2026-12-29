@@ -545,15 +545,20 @@ public static class Assimp_IO
         SharpDX.BoundingBox bounds = SharpDX.BoundingBox.FromPoints(
             vertices.Select(v => new SharpDX.Vector3(v.X, v.Y, v.Z)).ToArray());
 
-        WorldFlags worldFlags = (WorldFlags)0x00010000 | WorldFlags.UseLighting | WorldFlags.WorldSectorsOverlap;
+        WorldFlags worldFlags = (WorldFlags)0x00010000 | WorldFlags.HasVertexPositions | WorldFlags.WorldSectorsOverlap;
         if (geometryStruct.GeometryTristrip)
             worldFlags |= WorldFlags.UseTriangleStrips;
         if (geometryStruct.textCoords?.Length > 0)
             worldFlags |= WorldFlags.HasOneSetOfTextCoords;
         if (geometryStruct.vertexColors?.Length > 0)
             worldFlags |= WorldFlags.HasVertexColors;
-        if (geometryStruct.GeometryNormals)
-            worldFlags |= WorldFlags.HasNormals;
+        bool includeNormals = bspSettings.Normals && geometryStruct.GeometryNormals;
+        if (includeNormals)
+        {
+            if (morphTarget.normals?.Length != vertices.Length)
+                throw new InvalidDataException("BSP import requires one normal per vertex when Normals is enabled.");
+            worldFlags |= WorldFlags.HasNormals | WorldFlags.UseLighting;
+        }
         if (geometryStruct.GeometryModulateMaterialColor)
             worldFlags |= WorldFlags.ModulateMaterialColors;
 
@@ -589,6 +594,7 @@ public static class Assimp_IO
                     collSectorPresent = 0,
                     unused = 0,
                     vertexArray = vertices,
+                    packedNormals = includeNormals ? AtomicSectorStruct_0001.PackNormals(morphTarget.normals) : [],
                     colorArray = geometryStruct.vertexColors ?? [],
                     uvArray = geometryStruct.textCoords ?? [],
                     triangleArray = geometryStruct.triangles,

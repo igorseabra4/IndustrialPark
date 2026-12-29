@@ -10,6 +10,9 @@
     <FileVersion>1.0.0.0</FileVersion>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="NvTriStripDotNet">
+      <HintPath>..\IndustrialPark\Libraries\NvTriStripDotNet.dll</HintPath>
+    </Reference>
     <ProjectReference Include="..\IndustrialPark\IndustrialPark.csproj" />
     <ProjectReference Include="..\Hans\Hans.csproj" />
     <ProjectReference Include="..\Updater\Updater.csproj" />
